@@ -39,7 +39,7 @@ gem "devise", "~> 4.9"
 
 # Background jobs
 gem "redis", "~> 5.0"
-gem "sidekiq", "~> 7.1"
+gem "sidekiq", "~> 8.1"
 
 # Full-text search
 gem "pg_search", "~> 2.3"
