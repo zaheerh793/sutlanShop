@@ -1,0 +1,16 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true" role="presentation">
+  <defs>
+    <linearGradient id="<%= grad_id %>" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="<%= light %>" />
+      <stop offset="100%" stop-color="<%= dark %>" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#<%= grad_id %>)" />
+  <path d="M0,270 C110,230 290,310 400,260 L400,400 L0,400 Z" fill="<%= dark %>" opacity="0.22" />
+  <path d="M0,310 C130,280 270,340 400,300 L400,400 L0,400 Z" fill="<%= light %>" opacity="0.28" />
+  <g opacity="0.35" stroke="white" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M140,175 h120 a10,10 0 0 1 10,10 v45 h-140 v-45 a10,10 0 0 1 10,-10 z" />
+    <path d="M130,220 v20 M270,220 v20" />
+    <path d="M150,175 v-15 a10,10 0 0 1 10,-10 h80 a10,10 0 0 1 10,10 v15" />
+  </g>
+</svg>

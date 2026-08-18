@@ -1,0 +1,27 @@
+<%# Always renders this wrapper (even with nothing to show) so turbo_stream
+    responses elsewhere (e.g. the coupon form on the cart page) have a stable
+    target to replace — a purely conditional root here would have nothing
+    for `turbo_stream.replace "flash"` to find, and the message would
+    silently never reach the DOM on requests that started with no flash. %>
+<div id="flash">
+  <% if flash.any? %>
+    <div class="fixed top-4 inset-x-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none">
+      <% flash.each do |type, message| %>
+        <% is_notice = type.to_s == "notice" %>
+        <div data-controller="flash" data-flash-target="banner"
+          class="pointer-events-auto max-w-md w-full rounded-card shadow-lifted overflow-hidden opacity-0 -translate-y-2 transition-all duration-300 ease-premium
+            <%= is_notice ? "gradient-navy" : "bg-danger" %>">
+          <div class="flex items-start gap-3 px-4 py-3">
+            <%= icon(is_notice ? :check : :alert_circle, css_class: "size-5 shrink-0 mt-0.5 text-white") %>
+            <p class="flex-1 text-sm font-medium text-white"><%= message %></p>
+            <button type="button" data-action="flash#dismiss" aria-label="Dismiss notification"
+              class="shrink-0 text-white opacity-70 hover:opacity-100 transition-opacity">
+              <%= icon :close, css_class: "size-4" %>
+            </button>
+          </div>
+          <div data-flash-target="progress" class="h-0.5 origin-left scale-x-100 transition-transform ease-linear bg-white/50"></div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

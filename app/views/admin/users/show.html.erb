@@ -1,0 +1,43 @@
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="font-display font-semibold text-2xl text-ink tracking-tight"><%= @user.full_name %></h1>
+    <p class="text-muted text-sm"><%= @user.email %> · Joined <%= @user.created_at.strftime("%b %-d, %Y") %></p>
+  </div>
+  <%= link_to "← All customers", admin_users_path, class: "text-sm text-accent hover:text-accent-dark transition-colors" %>
+</div>
+
+<div class="grid md:grid-cols-3 gap-6">
+  <div class="md:col-span-2">
+    <h2 class="font-display font-semibold text-lg text-ink tracking-tight mb-3">Orders</h2>
+    <div class="bg-canvas border border-border rounded-card overflow-hidden">
+      <table class="w-full text-sm">
+        <tbody>
+          <% @orders.each do |order| %>
+            <tr class="border-t border-border first:border-t-0">
+              <td class="px-4 py-2.5"><%= link_to order.order_number, admin_order_path(order), class: "text-accent hover:text-accent-dark transition-colors font-medium" %></td>
+              <td class="px-4 py-2.5 text-muted"><%= order.created_at.strftime("%b %-d, %Y") %></td>
+              <td class="px-4 py-2.5"><%= render "shared/status_badge", status: order.status %></td>
+              <td class="px-4 py-2.5 text-right text-ink"><%= money(order.total_amount) %></td>
+            </tr>
+          <% end %>
+          <% if @orders.none? %>
+            <tr><td class="px-4 py-3 text-muted">No orders yet.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bg-canvas border border-border rounded-card p-4 h-fit">
+    <h2 class="text-sm font-medium text-ink mb-3">Role</h2>
+    <p class="text-sm text-muted mb-3">Current: <span class="text-ink font-medium"><%= @user.role.titleize %></span></p>
+    <%= form_with url: admin_user_path(@user), method: :patch do %>
+      <select name="role" class="w-full rounded-card border border-border px-3 py-2 bg-surface text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+        <% User.roles.each_key do |role| %>
+          <option value="<%= role %>" <%= "selected" if @user.role == role %>><%= role.titleize %></option>
+        <% end %>
+      </select>
+      <%= submit_tag "Update Role", class: "w-full bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+    <% end %>
+  </div>
+</div>

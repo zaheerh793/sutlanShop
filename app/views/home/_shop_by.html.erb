@@ -1,0 +1,53 @@
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-28 border-t border-border">
+  <p class="text-xs uppercase tracking-[0.2em] text-accent font-bold mb-3">Refine Your Search</p>
+  <h2 class="font-display italic font-semibold text-3xl md:text-4xl text-ink mb-10 md:mb-14 tracking-tight">Find What You're Looking For</h2>
+
+  <div class="grid md:grid-cols-3 gap-12 md:gap-8" data-controller="reveal" data-reveal-effect-value="fade-up">
+    <% if @colors.any? %>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-muted mb-4">Shop by Color</p>
+        <div class="flex flex-wrap gap-3">
+          <% @colors.first(10).each do |name, hex| %>
+            <%= link_to products_path(color: name), class: "group flex flex-col items-center gap-1.5 w-16", title: name do %>
+              <span class="size-10 rounded-pill border border-border group-hover:border-accent group-hover:scale-110 transition-all duration-fast ease-premium block shadow-soft"
+                style="background-color: <%= hex.presence || '#D4D4D4' %>;"></span>
+              <span class="text-[11px] text-muted text-center leading-tight w-full"><%= name %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @fabrics.any? %>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-muted mb-4">Shop by Fabric</p>
+        <div class="grid grid-cols-2 gap-3">
+          <% @fabrics.each do |material| %>
+            <% fabric_product = @fabric_products[material] %>
+            <%= link_to products_path(material: material), class: "group relative block aspect-square rounded-card overflow-hidden shadow-soft hover:shadow-lifted transition-all duration-base ease-premium" do %>
+              <% if fabric_product&.images&.attached? %>
+                <%= image_tag fabric_product.images.first.variant(:thumb), alt: material, loading: "lazy", class: "absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow ease-premium" %>
+              <% else %>
+                <div class="absolute inset-0 bg-surface-2"></div>
+              <% end %>
+              <div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/5 to-transparent"></div>
+              <p class="absolute bottom-0 left-0 p-3 text-white font-semibold text-xs uppercase tracking-wide"><%= material %></p>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @price_bands.any? %>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-muted mb-4">Shop by Price</p>
+        <div class="flex flex-col gap-2">
+          <% @price_bands.each do |band| %>
+            <%= link_to band[:label], products_path(min_price: band[:min_price], max_price: band[:max_price]),
+                  class: "px-3.5 py-2.5 rounded-card border border-border text-sm text-ink hover:border-accent hover:text-accent transition-colors duration-fast ease-premium text-left" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

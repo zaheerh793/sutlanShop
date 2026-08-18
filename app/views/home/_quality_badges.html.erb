@@ -1,0 +1,28 @@
+<%
+  why_choose_us = [
+    { icon: :package, title: "Premium Quality", desc: "100% real cotton, no blends" },
+    { icon: :tag, title: "Local Craft", desc: "Stitched in Pakistan" },
+    { icon: :truck, title: "Free Shipping", desc: "On orders over Rs. 5,000" },
+    { icon: :check, title: "Easy Returns", desc: "30-day return window" },
+    { icon: :lock, title: "Secure Checkout", desc: "Encrypted EasyPaisa or JazzCash payment" },
+    { icon: :cash, title: "Cash on Delivery", desc: "Pay when it arrives" }
+  ]
+%>
+<section class="border-t border-border bg-surface">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+      <% why_choose_us.each_with_index do |item, i| %>
+        <div data-controller="reveal" data-reveal-effect-value="fade-up" data-reveal-delay-value="<%= i * 60 %>"
+          class="bg-canvas shadow-soft hover:shadow-lifted transition-all duration-base ease-premium rounded-card p-5 flex flex-col items-center text-center gap-3">
+          <span class="size-11 rounded-full gradient-navy flex items-center justify-center shrink-0">
+            <%= icon item[:icon], css_class: "size-5 text-accent-2" %>
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-ink mb-0.5"><%= item[:title] %></p>
+            <p class="text-xs text-muted leading-snug"><%= item[:desc] %></p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

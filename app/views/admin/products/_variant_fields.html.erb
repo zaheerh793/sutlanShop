@@ -1,0 +1,27 @@
+<div class="grid grid-cols-6 gap-2 items-end border-b border-border pb-3 mb-3" data-nested-form-target="item">
+  <div class="col-span-1">
+    <%= f.label :size, class: "block text-xs text-muted mb-1" %>
+    <%= f.select :size, ProductVariant.sizes.keys.map { |k| [k.titleize, k] }, { include_blank: true },
+          class: "w-full rounded-card border border-border px-2 py-1.5 text-sm bg-canvas" %>
+  </div>
+  <div class="col-span-1">
+    <%= f.label :color, class: "block text-xs text-muted mb-1" %>
+    <%= f.text_field :color, class: "w-full rounded-card border border-border px-2 py-1.5 text-sm bg-canvas" %>
+  </div>
+  <div class="col-span-1">
+    <%= f.label :color_hex, "Swatch", class: "block text-xs text-muted mb-1" %>
+    <%= f.color_field :color_hex, class: "w-full h-9 rounded-card border border-border" %>
+  </div>
+  <div class="col-span-1">
+    <%= f.label :sku, class: "block text-xs text-muted mb-1" %>
+    <%= f.text_field :sku, class: "w-full rounded-card border border-border px-2 py-1.5 text-sm bg-canvas" %>
+  </div>
+  <div class="col-span-1">
+    <%= f.label :stock_quantity, "Stock", class: "block text-xs text-muted mb-1" %>
+    <%= f.number_field :stock_quantity, class: "w-full rounded-card border border-border px-2 py-1.5 text-sm bg-canvas" %>
+  </div>
+  <div class="col-span-1 flex items-center gap-2">
+    <%= f.hidden_field :_destroy %>
+    <button type="button" data-action="nested-form#remove" class="text-danger text-sm hover:underline">Remove</button>
+  </div>
+</div>

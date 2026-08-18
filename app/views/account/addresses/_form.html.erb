@@ -1,0 +1,56 @@
+<%= form_with model: [:account, address], class: "space-y-5 max-w-lg bg-surface border border-border rounded-card p-6" do |f| %>
+  <% if address.errors.any? %>
+    <div class="bg-danger/10 border border-danger text-danger rounded-card px-4 py-3 text-sm">
+      <%= address.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :full_name, "Full name", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :full_name, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+  </div>
+
+  <div>
+    <%= f.label :phone, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :phone, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+  </div>
+
+  <div>
+    <%= f.label :line1, "Address", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :line1, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+  </div>
+
+  <div>
+    <%= f.label :line2, "Apartment, suite, etc. (optional)", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :line2, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <%= f.label :city, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.text_field :city, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+    </div>
+    <div>
+      <%= f.label :state, "State / Province", class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.text_field :state, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <%= f.label :postal_code, "Postal code", class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.text_field :postal_code, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+    </div>
+    <div>
+      <%= f.label :country, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.text_field :country, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <%= f.check_box :default, class: "rounded" %>
+    <%= f.label :default, "Make this my default address", class: "text-sm text-ink" %>
+  </div>
+
+  <%= f.submit class: "bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+<% end %>

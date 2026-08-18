@@ -1,0 +1,74 @@
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16 grid md:grid-cols-[220px_1fr] gap-10">
+  <%= render "account/nav" %>
+
+  <div>
+    <div data-controller="reveal" data-reveal-effect-value="fade-up" data-reveal-immediate-value="true">
+      <h1 class="font-display italic font-semibold text-3xl text-ink tracking-tight mb-1">Welcome, <%= current_user.full_name %></h1>
+      <p class="text-muted mb-8"><%= current_user.email %></p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 mb-10">
+      <div class="bg-surface border border-border rounded-card p-5 hover:shadow-soft transition-shadow">
+        <span class="size-9 rounded-full bg-accent/10 flex items-center justify-center mb-3">
+          <%= icon :bag, css_class: "size-4 text-accent" %>
+        </span>
+        <p class="text-xs text-muted uppercase tracking-wide mb-1">Orders</p>
+        <p class="text-2xl font-display font-semibold text-ink"><%= @orders_count %></p>
+      </div>
+      <div class="bg-surface border border-border rounded-card p-5 hover:shadow-soft transition-shadow">
+        <span class="size-9 rounded-full bg-accent/10 flex items-center justify-center mb-3">
+          <%= icon :heart, css_class: "size-4 text-accent" %>
+        </span>
+        <p class="text-xs text-muted uppercase tracking-wide mb-1">Wishlist</p>
+        <p class="text-2xl font-display font-semibold text-ink"><%= @wishlist_count %></p>
+      </div>
+      <div class="bg-surface border border-border rounded-card p-5 hover:shadow-soft transition-shadow">
+        <span class="size-9 rounded-full bg-accent/10 flex items-center justify-center mb-3">
+          <%= icon :cash, css_class: "size-4 text-accent" %>
+        </span>
+        <p class="text-xs text-muted uppercase tracking-wide mb-1">Total Spent</p>
+        <p class="text-2xl font-display font-semibold text-ink"><%= money(@total_spent) %></p>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-display font-semibold text-lg text-ink tracking-tight">Recent Orders</h2>
+      <%= link_to "View all", account_orders_path, class: "text-sm text-accent hover:text-accent-dark transition-colors" %>
+    </div>
+    <% if @recent_orders.any? %>
+      <div class="divide-y divide-border border-t border-b border-border mb-12">
+        <% @recent_orders.each do |order| %>
+          <%= link_to account_order_path(order), class: "flex items-center justify-between py-3 hover:bg-surface px-2 -mx-2 rounded-card transition-colors" do %>
+            <div>
+              <p class="text-ink font-medium"><%= order.order_number %></p>
+              <p class="text-sm text-muted"><%= order.created_at.strftime("%B %-d, %Y") %> &middot; <%= pluralize(order.order_items.size, "item") %></p>
+            </div>
+            <div class="text-right flex items-center gap-3">
+              <div>
+                <p class="text-ink"><%= money(order.total_amount) %></p>
+              </div>
+              <%= render "shared/status_badge", status: order.status %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-14 mb-12 border border-border rounded-card bg-surface/50">
+        <span class="size-12 rounded-full bg-surface flex items-center justify-center mx-auto mb-4">
+          <%= icon :bag, css_class: "size-5 text-muted" %>
+        </span>
+        <p class="text-muted mb-3">You haven't placed any orders yet.</p>
+        <%= link_to "Shop All Bedding", products_path, class: "text-accent hover:text-accent-dark transition-colors font-medium" %>
+      </div>
+    <% end %>
+
+    <% if @recommended_products.any? %>
+      <h2 class="font-display font-semibold text-lg text-ink tracking-tight mb-4">Recommended For You</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-10">
+        <% @recommended_products.each do |product| %>
+          <%= render "shared/product_card", product: product %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+<%
+  dark = @theme == "dark"
+  input_class = dark ? "border-white/25 bg-transparent text-white placeholder:text-white/50 focus:ring-white/30" : "border-border bg-canvas text-ink placeholder:text-muted focus:ring-accent/40"
+  success_text = dark ? "text-white" : "text-ink"
+%>
+<%= turbo_stream.replace @dom_id do %>
+  <% if @saved %>
+    <p id="<%= @dom_id %>" class="text-sm <%= success_text %> flex items-center justify-center gap-2 w-full">
+      <%= icon :check, css_class: "size-4 shrink-0 text-accent-2" %> Thanks — you're on the list.
+    </p>
+  <% else %>
+    <div id="<%= @dom_id %>" class="w-full">
+      <%= form_with url: subscribers_path, method: :post, class: "flex flex-col sm:flex-row gap-3" do %>
+        <%= hidden_field_tag :dom_id, @dom_id %>
+        <%= hidden_field_tag :theme, @theme %>
+        <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address"
+          value="<%= params[:email] %>"
+          class="flex-1 min-w-0 rounded-pill border px-5 py-3.5 text-sm focus:outline-none focus:ring-2 <%= input_class %>">
+        <button type="submit" class="rounded-pill bg-accent-2 text-primary-dark text-sm font-semibold uppercase tracking-wide px-7 py-3.5 hover:opacity-90 transition-opacity shrink-0">
+          Subscribe
+        </button>
+      <% end %>
+      <p class="text-xs text-danger mt-2"><%= @subscriber.errors.full_messages.to_sentence.presence || "Please enter a valid email." %></p>
+    </div>
+  <% end %>
+<% end %>

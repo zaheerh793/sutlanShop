@@ -1,0 +1,107 @@
+<section class="relative overflow-hidden bg-primary" data-controller="hero-slider"
+  data-action="mouseenter->hero-slider#stop mouseleave->hero-slider#start focusin->hero-slider#stop focusout->hero-slider#start"
+  aria-roledescription="carousel" aria-label="Featured">
+  <div data-hero-slider-target="track" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth" style="scrollbar-width: none;">
+    <% @hero_slides.each_with_index do |slide, i| %>
+      <div data-hero-slider-target="slide" class="snap-start shrink-0 w-full min-h-[94vh] md:min-h-[760px] flex items-end md:items-center relative">
+        <div class="absolute inset-0">
+          <% if slide.image.attached? %>
+            <%= image_tag slide.image, alt: slide.headline, class: "w-full h-full object-cover" %>
+          <% else %>
+            <div class="w-full h-full gradient-navy flex items-center justify-center">
+              <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" class="w-1/2 h-1/2" aria-hidden="true">
+                <g opacity="0.4" stroke="#0F6B45" stroke-width="3" fill="none" stroke-linecap="round">
+                  <path d="M110,150 h180 a16,16 0 0 1 16,16 v70 h-212 v-70 a16,16 0 0 1 16,-16 z" />
+                  <path d="M95,236 v32 M305,236 v32" />
+                  <path d="M135,150 v-24 a16,16 0 0 1 16,-16 h98 a16,16 0 0 1 16,16 v24" />
+                </g>
+              </svg>
+            </div>
+          <% end %>
+          <%# Fixed black, not a theme token — --color-primary-dark flips to white in dark
+              mode (it's an "ink extreme" that inverts with the site theme), but this hero
+              always shows white text over a photo regardless of theme, so the scrim behind
+              it must stay dark in both. %>
+          <div class="absolute inset-0 md:hidden"
+            style="background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.15) 75%, transparent 100%);"></div>
+          <div class="absolute inset-0 hidden md:block"
+            style="background: linear-gradient(to right, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.65) 40%, rgba(0,0,0,0.2) 70%, transparent 90%);"></div>
+        </div>
+
+        <%# A single-digit review count isn't a meaningful sample to feature as a hero trust badge %>
+        <% if i.zero? && @overall_reviews_count.to_i >= 5 %>
+          <div class="hidden md:flex absolute top-8 right-8 items-center gap-2.5 glass-dark border border-white/15 rounded-pill pl-3 pr-4 py-2.5 shadow-glass">
+            <span class="size-8 rounded-full gradient-gold flex items-center justify-center shrink-0">
+              <%= icon :star_filled, css_class: "size-4 text-primary-dark" %>
+            </span>
+            <div class="leading-tight">
+              <p class="text-white text-sm font-bold"><%= @overall_rating %> / 5</p>
+              <p class="text-white/60 text-[11px]"><%= pluralize(@overall_reviews_count, "review") %></p>
+            </div>
+          </div>
+        <% end %>
+
+        <% if i.zero? %>
+          <div class="hidden md:flex absolute bottom-8 right-8 items-center gap-2.5 glass-dark border border-white/15 rounded-pill pl-3 pr-4 py-2.5 shadow-glass">
+            <span class="size-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+              <%= icon :truck, css_class: "size-4 text-accent-2" %>
+            </span>
+            <p class="text-white text-xs font-semibold">Free shipping over Rs. 5,000</p>
+          </div>
+        <% end %>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 w-full py-12 md:py-20">
+          <div class="max-w-xl">
+            <p data-controller="reveal" data-reveal-effect-value="fade-up" data-reveal-immediate-value="true"
+              class="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-gradient-gold font-bold mb-6">
+              <span class="h-px w-8 bg-gradient-to-r from-transparent" style="background-image: linear-gradient(90deg, transparent, var(--color-accent));"></span>
+              <%= slide.eyebrow %>
+            </p>
+            <h1 data-controller="reveal" data-reveal-effect-value="fade-up" data-reveal-immediate-value="true" data-reveal-delay-value="90"
+              class="font-display italic font-semibold text-4xl md:text-6xl lg:text-7xl text-white leading-[1.05] mb-6 tracking-tight"><%= slide.headline %></h1>
+            <p data-controller="reveal" data-reveal-effect-value="fade-up" data-reveal-immediate-value="true" data-reveal-delay-value="180"
+              class="text-white/70 text-lg leading-relaxed mb-10 max-w-md"><%= slide.subhead %></p>
+            <div data-controller="reveal" data-reveal-effect-value="fade-up" data-reveal-immediate-value="true" data-reveal-delay-value="270"
+              class="flex flex-wrap items-center gap-4">
+              <%= link_to slide.cta_url,
+                    class: "group ripple-surface inline-flex items-center gap-2.5 bg-white text-primary rounded-pill px-8 py-4 font-semibold text-sm uppercase tracking-wide hover:bg-white/90 transition-all duration-fast ease-premium hover:shadow-glass",
+                    data: { controller: "magnetic ripple", action: "mousemove->magnetic#move mouseleave->magnetic#reset click->ripple#spawn" } do %>
+                <%= slide.cta_text %>
+                <%= icon :arrow_right, css_class: "size-4 transition-transform duration-fast ease-premium group-hover:translate-x-1" %>
+              <% end %>
+              <span class="hidden sm:inline-flex items-center gap-2 text-white/50 text-xs uppercase tracking-widest">
+                <%= icon :lock, css_class: "size-3.5" %> Secure checkout
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @hero_slides.size > 1 %>
+    <button type="button" data-action="hero-slider#previous" aria-label="Previous slide"
+      class="hidden sm:flex absolute left-6 top-1/2 -translate-y-1/2 z-10 size-11 items-center justify-center rounded-full glass-dark border border-white/15 text-white hover:bg-white/10 transition-colors">
+      <%= icon :chevron_right, css_class: "size-5 rotate-180" %>
+    </button>
+    <button type="button" data-action="hero-slider#next" aria-label="Next slide"
+      class="hidden sm:flex absolute right-6 top-1/2 -translate-y-1/2 z-10 size-11 items-center justify-center rounded-full glass-dark border border-white/15 text-white hover:bg-white/10 transition-colors">
+      <%= icon :chevron_right, css_class: "size-5" %>
+    </button>
+
+    <div class="absolute bottom-8 inset-x-0 px-6 sm:px-0 flex sm:justify-center gap-2 z-10">
+      <% @hero_slides.each_index do |i| %>
+        <button type="button" data-index="<%= i %>" data-action="hero-slider#goToDot"
+          class="h-1 flex-1 sm:w-16 sm:flex-none rounded-pill bg-white/20 overflow-hidden" aria-label="Go to slide <%= i + 1 %>">
+          <span data-hero-slider-target="dotFill" class="block h-full rounded-pill origin-left" style="transform: scaleX(0); background-image: linear-gradient(90deg, var(--color-accent-2), var(--color-accent));"></span>
+        </button>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="hidden md:flex absolute bottom-2 inset-x-0 justify-center z-10 pointer-events-none">
+    <span class="text-white/40 animate-bounce">
+      <%= icon :chevron_down, css_class: "size-5" %>
+    </span>
+  </div>
+</section>

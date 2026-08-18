@@ -1,0 +1,23 @@
+<%
+  gallery_products = (@new_arrivals.to_a + @on_sale.to_a + @best_sellers.to_a).uniq.first(8)
+%>
+<% return unless gallery_products.any? %>
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-28 border-t border-border">
+  <div class="text-center mb-10 md:mb-14">
+    <p class="text-xs uppercase tracking-[0.2em] text-accent font-bold mb-3">@LinenAndClay</p>
+    <h2 class="font-display italic font-semibold text-3xl md:text-4xl text-ink mb-2 tracking-tight">Community Gallery</h2>
+    <p class="text-sm text-muted">A look at what's shipping out this season.</p>
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4" data-controller="reveal" data-reveal-effect-value="fade-up">
+    <% gallery_products.each do |product| %>
+      <%= link_to product_path(product), class: "group block aspect-square rounded-card overflow-hidden shadow-soft hover:shadow-lifted transition-all duration-base ease-premium relative" do %>
+        <% if product.images.attached? %>
+          <%= image_tag product.images.first.variant(:thumb), alt: product.title, loading: "lazy", class: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow ease-premium" %>
+        <% else %>
+          <%= product_placeholder_svg(product) %>
+        <% end %>
+        <span class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-fast ease-premium"></span>
+      <% end %>
+    <% end %>
+  </div>
+</section>

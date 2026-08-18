@@ -1,0 +1,47 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="font-display font-semibold text-2xl text-ink tracking-tight">Customers</h1>
+</div>
+
+<%= form_with url: admin_users_path, method: :get, class: "flex gap-3 mb-4" do %>
+  <div class="relative">
+    <%= icon :search, css_class: "size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" %>
+    <input type="text" name="q" value="<%= params[:q] %>" placeholder="Search by email"
+      class="rounded-pill border border-border pl-9 pr-3 py-2 bg-canvas text-sm w-64 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+  </div>
+  <%= submit_tag "Search", class: "bg-primary text-canvas rounded-pill px-4 py-2 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+  <%= link_to "Clear", admin_users_path, class: "text-sm text-muted hover:text-accent transition-colors self-center" %>
+<% end %>
+
+<div class="bg-canvas border border-border rounded-card overflow-hidden overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-surface text-muted text-left text-xs uppercase tracking-wide">
+      <tr>
+        <th class="px-4 py-2.5 font-medium">Name</th>
+        <th class="px-4 py-2.5 font-medium">Email</th>
+        <th class="px-4 py-2.5 font-medium">Role</th>
+        <th class="px-4 py-2.5 font-medium">Joined</th>
+        <th class="px-4 py-2.5"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr class="border-t border-border">
+          <td class="px-4 py-2.5 text-ink"><%= user.full_name %></td>
+          <td class="px-4 py-2.5 text-muted"><%= user.email %></td>
+          <td class="px-4 py-2.5 text-muted"><%= user.role.titleize %></td>
+          <td class="px-4 py-2.5 text-muted"><%= user.created_at.strftime("%b %-d, %Y") %></td>
+          <td class="px-4 py-2.5 text-right">
+            <%= link_to "View", admin_user_path(user), class: "text-accent hover:text-accent-dark transition-colors" %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @users.none? %>
+        <tr><td colspan="5" class="px-4 py-6 text-center text-muted">No customers found.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4">
+  <%= paginate @users %>
+</div>

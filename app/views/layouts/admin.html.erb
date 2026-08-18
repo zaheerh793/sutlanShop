@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html class="overflow-x-hidden">
+  <head>
+    <%= javascript_tag nonce: true do %>
+      (function () {
+        var stored = localStorage.getItem("theme");
+        var theme = stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    <% end %>
+
+    <title><%= content_for(:title) || "Admin — Linen & Clay" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-surface text-ink font-sans min-h-screen overflow-x-hidden">
+    <% nav_items = [
+         { label: "Dashboard", path: admin_root_path, icon: :gauge, active: current_page?(admin_root_path) },
+         { label: "Orders", path: admin_orders_path, icon: :bag, active: request.path.start_with?(admin_orders_path) },
+         { label: "Products", path: admin_products_path, icon: :package, active: request.path.start_with?(admin_products_path) },
+         { label: "Categories", path: admin_categories_path, icon: :tag, active: request.path.start_with?(admin_categories_path) },
+         { label: "Hero Slides", path: admin_hero_slides_path, icon: :grid, active: request.path.start_with?(admin_hero_slides_path) },
+         { label: "Flash Sales", path: admin_flash_sales_path, icon: :zap, active: request.path.start_with?(admin_flash_sales_path) },
+         { label: "Customers", path: admin_users_path, icon: :user, active: request.path.start_with?(admin_users_path) },
+         { label: "Reviews", path: admin_reviews_path, icon: :star, active: request.path.start_with?(admin_reviews_path) },
+         { label: "Coupons", path: admin_coupons_path, icon: :tag, active: request.path.start_with?(admin_coupons_path) },
+         { label: "Subscribers", path: admin_subscribers_path, icon: :mail, active: request.path.start_with?(admin_subscribers_path) },
+         { label: "Product Requests", path: admin_product_requests_path, icon: :search, active: request.path.start_with?(admin_product_requests_path) },
+         { label: "Return Requests", path: admin_return_requests_path, icon: :truck, active: request.path.start_with?(admin_return_requests_path) },
+         { label: "Product Questions", path: admin_product_questions_path, icon: :mail, active: request.path.start_with?(admin_product_questions_path) }
+       ] %>
+
+    <div data-controller="mobile-menu" class="group flex min-h-screen">
+      <header class="lg:hidden fixed top-0 inset-x-0 z-30 h-14 bg-canvas border-b border-border flex items-center justify-between px-4">
+        <button type="button" data-action="mobile-menu#open" class="p-2 -ml-2 text-ink" aria-label="Open menu">
+          <%= icon :menu, css_class: "size-5" %>
+        </button>
+        <%= link_to "Linen & Clay", admin_root_path, class: "font-display italic font-semibold text-base text-ink" %>
+        <span class="size-9"></span>
+      </header>
+
+      <div class="fixed inset-0 z-40 bg-ink/40 opacity-0 pointer-events-none group-[.is-open]:opacity-100 group-[.is-open]:pointer-events-auto transition-opacity duration-base ease-premium lg:hidden"
+        data-action="click->mobile-menu#close"></div>
+
+      <aside class="w-64 shrink-0 bg-canvas border-r border-border flex flex-col fixed inset-y-0 left-0 z-50 -translate-x-full group-[.is-open]:translate-x-0 lg:translate-x-0 transition-transform duration-base ease-premium lg:sticky lg:top-0 lg:h-screen">
+        <div class="px-5 py-5 border-b border-border flex items-center justify-between">
+          <div>
+            <%= link_to "Linen & Clay", admin_root_path, class: "font-display italic font-semibold text-lg text-ink tracking-tight" %>
+            <p class="text-xs text-muted mt-0.5">Admin</p>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-controller="theme-toggle" data-action="theme-toggle#toggle"
+              class="p-1.5 text-muted hover:text-ink transition-colors" aria-label="Toggle dark mode">
+              <span data-theme-toggle-target="sunIcon"><%= icon :sun, css_class: "size-4" %></span>
+              <span data-theme-toggle-target="moonIcon" class="hidden"><%= icon :moon, css_class: "size-4" %></span>
+            </button>
+            <button type="button" data-action="mobile-menu#close" class="lg:hidden p-1 text-muted" aria-label="Close menu">
+              <%= icon :close, css_class: "size-4" %>
+            </button>
+          </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-0.5 text-sm overflow-y-auto">
+          <% nav_items.each do |item| %>
+            <%= link_to item[:path],
+                  class: "flex items-center gap-3 rounded-card px-3 py-2.5 transition-colors #{item[:active] ? 'bg-surface text-ink font-medium' : 'text-muted hover:bg-surface hover:text-ink'}" do %>
+              <%= icon item[:icon], css_class: "size-4 #{'text-accent' if item[:active]}" %>
+              <%= item[:label] %>
+            <% end %>
+          <% end %>
+        </nav>
+
+        <div class="px-5 py-4 border-t border-border text-sm">
+          <%= link_to root_path, class: "flex items-center gap-2 text-muted hover:text-accent transition-colors mb-3" do %>
+            <%= icon :arrow_right, css_class: "size-3.5 rotate-180" %> Back to store
+          <% end %>
+          <p class="text-muted truncate text-xs"><%= current_user.email if user_signed_in? %></p>
+          <%= button_to "Sign out", destroy_user_session_path, method: :delete,
+                class: "mt-1 text-accent hover:text-accent-dark transition-colors" %>
+        </div>
+      </aside>
+
+      <main class="flex-1 min-w-0 pt-14 lg:pt-0">
+        <%= render "shared/flash" %>
+        <div class="p-5 sm:p-8 max-w-7xl">
+          <%= yield %>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

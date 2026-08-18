@@ -1,0 +1,45 @@
+<%= form_with model: [:admin, coupon], class: "space-y-5 max-w-lg" do |f| %>
+  <% if coupon.errors.any? %>
+    <div class="bg-danger/10 border border-danger text-danger rounded-card px-4 py-3 text-sm">
+      <%= coupon.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :code, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :code, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas uppercase" %>
+  </div>
+
+  <div>
+    <%= f.label :discount_type, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.select :discount_type, Coupon.discount_types.keys.map { |k| [k.titleize, k] },
+          {}, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div>
+    <%= f.label :value, "Value (% or Rs. amount)", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.number_field :value, step: "0.01", class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div>
+    <%= f.label :minimum_subtotal, "Minimum subtotal (optional)", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.number_field :minimum_subtotal, step: "0.01", class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div>
+    <%= f.label :usage_limit, "Usage limit (optional)", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.number_field :usage_limit, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div>
+    <%= f.label :expires_at, "Expires at (optional)", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.datetime_field :expires_at, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <%= f.check_box :active, class: "rounded" %>
+    <%= f.label :active, class: "text-sm text-ink" %>
+  </div>
+
+  <%= f.submit class: "bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+<% end %>

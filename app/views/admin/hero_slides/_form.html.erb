@@ -1,0 +1,54 @@
+<%= form_with model: [:admin, hero_slide], class: "space-y-5 max-w-lg" do |f| %>
+  <% if hero_slide.errors.any? %>
+    <div class="bg-danger/10 border border-danger text-danger rounded-card px-4 py-3 text-sm">
+      <%= hero_slide.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :eyebrow, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :eyebrow, placeholder: "e.g. New season", class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div>
+    <%= f.label :headline, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :headline, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div>
+    <%= f.label :subhead, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_area :subhead, rows: 3, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div>
+    <%= f.label :cta_text, "Button text", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :cta_text, placeholder: "e.g. Shop All Bedding", class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div>
+    <%= f.label :cta_url, "Button link", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :cta_url, placeholder: "/products, /categories/bedspreads, or #best-sellers", class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    <p class="text-xs text-muted mt-1">A relative path (e.g. <code>/products</code>) or a full URL.</p>
+  </div>
+
+  <div>
+    <%= f.label :position, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.number_field :position, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    <p class="text-xs text-muted mt-1">Lower numbers show first.</p>
+  </div>
+
+  <div>
+    <%= f.label :image, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.file_field :image, accept: "image/png,image/jpeg,image/webp", class: "w-full text-sm" %>
+    <% if hero_slide.image.attached? %>
+      <%= image_tag hero_slide.image.variant(:micro), alt: hero_slide.headline, class: "mt-2 h-24 w-40 object-cover rounded-card border border-border" %>
+    <% end %>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <%= f.check_box :active, class: "rounded" %>
+    <%= f.label :active, class: "text-sm text-ink" %>
+  </div>
+
+  <%= f.submit class: "bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+<% end %>

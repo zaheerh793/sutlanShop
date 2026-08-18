@@ -1,0 +1,10 @@
+<% if resource.errors.any? %>
+  <div class="bg-danger/10 border border-danger text-danger rounded-card px-4 py-3 text-sm mb-5" data-turbo-cache="false">
+    <p class="font-medium mb-1"><%= pluralize(resource.errors.count, "error") %> prevented this from saving:</p>
+    <ul class="list-disc list-inside">
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

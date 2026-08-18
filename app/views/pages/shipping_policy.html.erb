@@ -1,0 +1,50 @@
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+  <nav class="flex items-center gap-2 text-sm text-muted mb-6">
+    <%= link_to "Home", root_path, class: "hover:text-accent transition-colors" %>
+    <%= icon :chevron_right, css_class: "size-3.5" %>
+    <span class="text-ink font-medium">Shipping Policy</span>
+  </nav>
+
+  <h1 class="font-display italic font-semibold text-3xl md:text-4xl text-ink tracking-tight mb-3">Shipping Policy</h1>
+  <p class="text-sm text-muted mb-10">Last updated <%= @last_updated.strftime("%B %-d, %Y") %></p>
+
+  <div class="space-y-8">
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Where we deliver</h2>
+      <p class="text-muted leading-relaxed">We currently deliver across Pakistan.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Processing time</h2>
+      <p class="text-muted leading-relaxed">Orders are packed and handed to our courier within 1–2 business days of being confirmed (immediately for Cash on Delivery, or as soon as online payment clears).</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Shipping rates</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-muted leading-relaxed">
+        <li>Free shipping on orders over Rs. 5,000</li>
+        <li>Flat rate of Rs. 250 on orders below that</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Delivery time</h2>
+      <p class="text-muted leading-relaxed">Most orders arrive within 3–7 business days of being shipped, depending on your city. You'll get an email as soon as your order ships, and again once it's out for delivery where our courier partner supports it.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Tracking your order</h2>
+      <p class="text-muted leading-relaxed">Sign in and go to Account → Orders to see the latest status. Placed as a guest? Use <%= link_to "Track Your Order", new_order_lookup_path, class: "text-accent hover:underline" %> with your order number and email.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Delayed or missing shipments</h2>
+      <p class="text-muted leading-relaxed">If your order is taking longer than expected or hasn't arrived, email us with your order number and we'll chase it up with the courier.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Contact us</h2>
+      <p class="text-muted leading-relaxed">Shipping questions? Email <a href="mailto:support@linenandclay.pk" class="text-accent hover:underline">support@linenandclay.pk</a>.</p>
+    </section>
+  </div>
+</div>

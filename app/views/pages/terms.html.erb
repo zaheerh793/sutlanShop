@@ -1,0 +1,62 @@
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+  <nav class="flex items-center gap-2 text-sm text-muted mb-6">
+    <%= link_to "Home", root_path, class: "hover:text-accent transition-colors" %>
+    <%= icon :chevron_right, css_class: "size-3.5" %>
+    <span class="text-ink font-medium">Terms of Service</span>
+  </nav>
+
+  <h1 class="font-display italic font-semibold text-3xl md:text-4xl text-ink tracking-tight mb-3">Terms of Service</h1>
+  <p class="text-sm text-muted mb-10">Last updated <%= @last_updated.strftime("%B %-d, %Y") %></p>
+
+  <div class="space-y-8">
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">1. Acceptance of these terms</h2>
+      <p class="text-muted leading-relaxed">By browsing or placing an order on Linen &amp; Clay, you agree to these terms. If you don't agree, please don't use the site.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">2. Products &amp; pricing</h2>
+      <p class="text-muted leading-relaxed">All prices are listed in Pakistani Rupees (PKR) and include applicable taxes unless stated otherwise. We try to keep prices and stock levels accurate, but occasionally a price or availability error slips through — if that happens on an order you've placed, we'll contact you before charging or shipping anything.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">3. Orders &amp; payment</h2>
+      <p class="text-muted leading-relaxed">We accept EasyPaisa, JazzCash, and Cash on Delivery. Placing an order is an offer to buy — we confirm it once payment succeeds (for online payment) or once the order is placed (for Cash on Delivery). You can cancel an order yourself from your account, or as a guest via order tracking, any time before it ships.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">4. Your account</h2>
+      <p class="text-muted leading-relaxed">You're responsible for keeping your password confidential and for any activity under your account. Let us know right away if you think someone else has accessed it.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">5. Acceptable use</h2>
+      <p class="text-muted leading-relaxed">Please don't misuse the site — that includes attempting to bypass security measures, scraping content at scale, submitting fraudulent orders or payment information, or posting false/abusive product reviews.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">6. Intellectual property</h2>
+      <p class="text-muted leading-relaxed">All product photography, text, and branding on this site belong to Linen &amp; Clay and may not be reused without permission.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">7. Limitation of liability</h2>
+      <p class="text-muted leading-relaxed">We aim to describe every product accurately, including fabric, dimensions, and color — minor variations (especially in color, due to screen display differences) can occur. Our liability for any issue with an order is limited to the value of that order.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">8. Governing law</h2>
+      <p class="text-muted leading-relaxed">These terms are governed by the laws of Pakistan.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">9. Changes to these terms</h2>
+      <p class="text-muted leading-relaxed">We may update these terms occasionally — the date at the top of this page reflects the most recent change. Continuing to use the site after an update means you accept the revised terms.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">10. Contact us</h2>
+      <p class="text-muted leading-relaxed">Questions about these terms? Email us at <a href="mailto:support@linenandclay.pk" class="text-accent hover:underline">support@linenandclay.pk</a>.</p>
+    </section>
+  </div>
+</div>

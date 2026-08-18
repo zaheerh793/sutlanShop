@@ -1,0 +1,18 @@
+<div class="max-w-md mx-auto px-6 py-24 md:py-32 text-center">
+  <div class="size-14 mx-auto mb-6 rounded-pill border-2 border-border border-t-accent animate-spin"></div>
+  <p class="font-display font-semibold text-2xl text-ink tracking-tight mb-3">Redirecting to <%= @gateway_name %>…</p>
+  <p class="text-muted flex items-center justify-center gap-2">
+    <%= icon :lock, css_class: "size-4 text-accent" %> Please wait while we take you to a secure payment page.
+  </p>
+
+  <%= form_with url: @gateway_url, method: :post, authenticity_token: false,
+        data: { turbo: false }, id: "gateway-redirect-form" do %>
+    <% @form_fields.each do |name, value| %>
+      <%= hidden_field_tag name, value, id: nil %>
+    <% end %>
+  <% end %>
+</div>
+
+<%= javascript_tag nonce: true do %>
+  document.getElementById("gateway-redirect-form").submit();
+<% end %>

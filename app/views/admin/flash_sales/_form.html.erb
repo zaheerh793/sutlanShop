@@ -1,0 +1,48 @@
+<%= form_with model: [:admin, flash_sale], class: "space-y-6 max-w-2xl" do |f| %>
+  <% if flash_sale.errors.any? %>
+    <div class="bg-danger/10 border border-danger text-danger rounded-card px-4 py-3 text-sm">
+      <%= flash_sale.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :name, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_field :name, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <%= f.label :starts_at, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.datetime_field :starts_at, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+
+    <div>
+      <%= f.label :ends_at, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.datetime_field :ends_at, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <%= f.check_box :active, class: "rounded" %>
+    <%= f.label :active, class: "text-sm text-ink" %>
+  </div>
+
+  <div data-controller="nested-form">
+    <h3 class="font-display font-semibold text-lg text-ink tracking-tight mb-3">Products</h3>
+
+    <%= f.fields_for :flash_sale_items do |item_fields| %>
+      <%= render "item_fields", f: item_fields %>
+    <% end %>
+
+    <template data-nested-form-target="template">
+      <%= f.fields_for :flash_sale_items, FlashSaleItem.new, child_index: "NEW_RECORD" do |item_fields| %>
+        <%= render "item_fields", f: item_fields %>
+      <% end %>
+    </template>
+
+    <button type="button" data-action="nested-form#add"
+      class="text-accent hover:text-accent-dark transition-colors text-sm font-medium">+ Add product</button>
+  </div>
+
+  <%= f.submit class: "bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+<% end %>

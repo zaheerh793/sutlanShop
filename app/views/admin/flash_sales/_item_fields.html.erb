@@ -1,0 +1,15 @@
+<div class="grid grid-cols-8 gap-2 items-end border-b border-border pb-3 mb-3" data-nested-form-target="item">
+  <div class="col-span-5">
+    <%= f.label :product_id, class: "block text-xs text-muted mb-1" %>
+    <%= f.collection_select :product_id, Product.kept.order(:title), :id, :title, { include_blank: true },
+          class: "w-full rounded-card border border-border px-2 py-1.5 text-sm bg-canvas" %>
+  </div>
+  <div class="col-span-2">
+    <%= f.label :flash_price, "Flash price", class: "block text-xs text-muted mb-1" %>
+    <%= f.number_field :flash_price, step: "0.01", class: "w-full rounded-card border border-border px-2 py-1.5 text-sm bg-canvas" %>
+  </div>
+  <div class="col-span-1 flex items-center gap-2">
+    <%= f.hidden_field :_destroy %>
+    <button type="button" data-action="nested-form#remove" class="text-danger text-sm hover:underline">Remove</button>
+  </div>
+</div>

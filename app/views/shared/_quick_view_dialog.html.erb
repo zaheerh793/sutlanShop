@@ -1,0 +1,10 @@
+<dialog data-quick-view-target="dialog" data-action="click->quick-view#closeOnBackdrop"
+  class="backdrop:bg-primary/60 backdrop:backdrop-blur-sm bg-transparent p-0 max-w-3xl w-[calc(100%-2rem)] rounded-card overflow-hidden">
+  <div class="relative bg-canvas rounded-card shadow-glass max-h-[85vh] overflow-y-auto">
+    <button type="button" data-action="quick-view#close" aria-label="Close quick view"
+      class="flex absolute top-4 right-4 z-10 size-9 rounded-full bg-surface shadow-soft hover:bg-surface-2 items-center justify-center text-ink transition-colors">
+      <%= icon :close, css_class: "size-4" %>
+    </button>
+    <%= turbo_frame_tag "quick_view_frame", data: { quick_view_target: "frame" } %>
+  </div>
+</dialog>

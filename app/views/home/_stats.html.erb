@@ -1,0 +1,30 @@
+<section class="bg-ink text-canvas">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-6 text-center" data-controller="reveal" data-reveal-effect-value="fade-up">
+      <div>
+        <p class="font-display text-4xl md:text-5xl font-semibold tracking-tight text-gradient-gold">
+          <span data-controller="count-up" data-count-up-target-value="<%= @product_count %>">0</span>
+        </p>
+        <p class="text-xs uppercase tracking-[0.15em] text-canvas/60 mt-2">Own-Brand Designs</p>
+      </div>
+      <div>
+        <p class="font-display text-4xl md:text-5xl font-semibold tracking-tight text-gradient-gold">
+          <span data-controller="count-up" data-count-up-target-value="<%= @fabrics.size %>">0</span>
+        </p>
+        <p class="text-xs uppercase tracking-[0.15em] text-canvas/60 mt-2">Fabric Types</p>
+      </div>
+      <div>
+        <p class="font-display text-4xl md:text-5xl font-semibold tracking-tight text-gradient-gold">
+          Rs. <span data-controller="count-up" data-count-up-target-value="<%= CheckoutsController::FREE_SHIPPING_THRESHOLD.to_i %>">0</span>
+        </p>
+        <p class="text-xs uppercase tracking-[0.15em] text-canvas/60 mt-2">Free Shipping Over</p>
+      </div>
+      <div>
+        <p class="font-display text-4xl md:text-5xl font-semibold tracking-tight text-gradient-gold">
+          <span data-controller="count-up" data-count-up-target-value="30">0</span>-Day
+        </p>
+        <p class="text-xs uppercase tracking-[0.15em] text-canvas/60 mt-2">Easy Returns</p>
+      </div>
+    </div>
+  </div>
+</section>

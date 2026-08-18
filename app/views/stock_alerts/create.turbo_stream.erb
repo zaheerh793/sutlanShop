@@ -1,0 +1,11 @@
+<%= turbo_stream.replace "stock_alert_form" do %>
+  <% if @saved %>
+    <p id="stock_alert_form" class="mt-3 text-sm text-accent-dark flex items-center gap-1.5">
+      <%= icon :check, css_class: "size-4 shrink-0" %> We'll email you when this is back in stock.
+    </p>
+  <% else %>
+    <p id="stock_alert_form" class="mt-3 text-sm text-danger">
+      <%= @stock_alert.errors.full_messages.to_sentence.presence || "Please enter a valid email." %>
+    </p>
+  <% end %>
+<% end %>

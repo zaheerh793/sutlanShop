@@ -1,0 +1,21 @@
+<nav class="space-y-0.5 text-sm">
+  <% items = [
+       { label: "Dashboard", path: account_root_path, icon: :gauge, active: current_page?(account_root_path) },
+       { label: "Orders", path: account_orders_path, icon: :bag, active: current_page?(account_orders_path) },
+       { label: "Wishlist", path: wishlist_path, icon: :heart, active: current_page?(wishlist_path) },
+       { label: "Addresses", path: account_addresses_path, icon: :map_pin, active: current_page?(account_addresses_path) },
+       { label: "Edit Profile", path: edit_user_registration_path, icon: :user, active: current_page?(edit_user_registration_path) }
+     ] %>
+  <% items.each do |item| %>
+    <%= link_to item[:path],
+          class: "flex items-center gap-2.5 rounded-card px-3 py-2.5 transition-colors #{item[:active] ? 'bg-surface text-ink font-medium' : 'text-muted hover:bg-surface hover:text-ink'}" do %>
+      <%= icon item[:icon], css_class: "size-4 #{'text-accent' if item[:active]}" %>
+      <%= item[:label] %>
+    <% end %>
+  <% end %>
+  <%= button_to destroy_user_session_path, method: :delete,
+        class: "flex items-center gap-2.5 w-full rounded-card px-3 py-2.5 transition-colors text-muted hover:bg-surface hover:text-ink" do %>
+    <%= icon :log_out, css_class: "size-4" %>
+    Sign out
+  <% end %>
+</nav>

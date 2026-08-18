@@ -1,0 +1,54 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="font-display font-semibold text-2xl text-ink tracking-tight">Reviews</h1>
+</div>
+
+<div class="flex gap-2 mb-4 text-sm">
+  <%= link_to "All", admin_reviews_path, class: "px-3 py-1.5 rounded-pill transition-colors #{params[:approved].blank? ? "bg-primary text-canvas" : "text-muted hover:bg-surface"}" %>
+  <%= link_to "Approved", admin_reviews_path(approved: "true"), class: "px-3 py-1.5 rounded-pill transition-colors #{params[:approved] == "true" ? "bg-primary text-canvas" : "text-muted hover:bg-surface"}" %>
+  <%= link_to "Pending", admin_reviews_path(approved: "false"), class: "px-3 py-1.5 rounded-pill transition-colors #{params[:approved] == "false" ? "bg-primary text-canvas" : "text-muted hover:bg-surface"}" %>
+</div>
+
+<div class="bg-canvas border border-border rounded-card overflow-hidden overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-surface text-muted text-left text-xs uppercase tracking-wide">
+      <tr>
+        <th class="px-4 py-2.5 font-medium">Product</th>
+        <th class="px-4 py-2.5 font-medium">Author</th>
+        <th class="px-4 py-2.5 font-medium">Rating</th>
+        <th class="px-4 py-2.5 font-medium">Comment</th>
+        <th class="px-4 py-2.5 font-medium">Status</th>
+        <th class="px-4 py-2.5"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @reviews.each do |review| %>
+        <tr class="border-t border-border">
+          <td class="px-4 py-2.5"><%= link_to review.product.title, product_path(review.product), class: "text-accent hover:text-accent-dark transition-colors" %></td>
+          <td class="px-4 py-2.5 text-muted"><%= review.user.full_name %></td>
+          <td class="px-4 py-2.5 text-muted">
+            <span class="inline-flex items-center gap-0.5">
+              <%= icon :star_filled, css_class: "size-3.5 text-accent" %><%= review.rating %>/5
+            </span>
+          </td>
+          <td class="px-4 py-2.5 text-muted max-w-xs truncate"><%= review.comment %></td>
+          <td class="px-4 py-2.5"><%= render "shared/status_badge", status: review.approved? ? "approved" : "pending" %></td>
+          <td class="px-4 py-2.5 text-right space-x-3">
+            <%= button_to review.approved? ? "Unapprove" : "Approve", admin_review_path(review),
+                  method: :patch, params: { approved: !review.approved? },
+                  class: "text-accent hover:text-accent-dark transition-colors", form_class: "inline" %>
+            <%= button_to "Delete", admin_review_path(review), method: :delete,
+                  form: { data: { turbo_confirm: "Delete this review?" } },
+                  class: "text-danger hover:underline transition-colors", form_class: "inline" %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @reviews.none? %>
+        <tr><td colspan="6" class="px-4 py-6 text-center text-muted">No reviews found.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4">
+  <%= paginate @reviews %>
+</div>

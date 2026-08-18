@@ -1,0 +1,132 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+    <h1 class="font-display font-semibold text-3xl md:text-4xl text-ink tracking-tight">
+      <%= params[:q].present? ? "Results for “#{params[:q]}”" : (params[:sale].present? ? "On Sale" : "All Bedding") %>
+    </h1>
+    <%= form_with url: products_path, method: :get, class: "flex gap-2" do %>
+      <% params.except(:q, :page, :controller, :action).each do |key, value| %>
+        <%= hidden_field_tag key, value %>
+      <% end %>
+      <div class="relative">
+        <%= icon :search, css_class: "size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" %>
+        <input type="search" name="q" value="<%= params[:q] %>" placeholder="Search bedding…" aria-label="Search bedding"
+          class="rounded-pill bg-surface shadow-soft pl-9 pr-3 py-2 text-sm w-56 focus:outline-none focus:ring-2 focus:ring-accent/40 transition-shadow">
+      </div>
+    <% end %>
+  </div>
+
+  <div class="grid md:grid-cols-[240px_1fr] gap-10">
+    <aside data-controller="disclosure" class="md:contents">
+      <button type="button" data-disclosure-target="trigger" data-action="disclosure#toggle" aria-expanded="false" aria-controls="filter-panel"
+        class="md:hidden w-full flex items-center justify-between gap-2 bg-surface shadow-soft rounded-card px-4 py-2.5 mb-4 text-sm font-medium text-ink">
+        Filters
+        <span data-disclosure-target="icon" class="transition-transform duration-fast ease-premium"><%= icon :chevron_down, css_class: "size-4" %></span>
+      </button>
+      <div id="filter-panel" data-disclosure-target="panel" class="hidden md:block">
+        <%= form_with url: products_path, method: :get, class: "space-y-5" do %>
+          <%= hidden_field_tag :q, params[:q] if params[:q].present? %>
+
+          <div class="bg-surface shadow-soft rounded-card p-4">
+            <label class="block text-xs font-medium text-ink mb-2">Material</label>
+            <select name="material" onchange="this.form.requestSubmit()"
+              class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+              <option value="">All</option>
+              <% Product.visible.distinct.pluck(:material).compact.sort.each do |material| %>
+                <option value="<%= material %>" <%= "selected" if params[:material] == material %>><%= material %></option>
+              <% end %>
+            </select>
+          </div>
+
+          <div class="bg-surface shadow-soft rounded-card p-4">
+            <p class="text-xs font-medium text-ink mb-3">Color</p>
+            <div class="flex flex-wrap gap-2">
+              <% ProductVariant.active.joins(:product).merge(Product.visible).distinct.pluck(:color, :color_hex).uniq(&:first).each do |color, hex| %>
+                <%= link_to products_path(color: color),
+                      class: "size-7 rounded-pill ring-2 #{params[:color] == color ? 'ring-accent-2' : 'ring-canvas'} shadow-soft",
+                      style: "background-color: #{hex.presence || '#D4D4D4'}", title: color, "aria-label": color do %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="bg-surface shadow-soft rounded-card p-4 grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-ink mb-2">Min price</label>
+              <input type="number" name="min_price" value="<%= params[:min_price] %>"
+                class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-2">Max price</label>
+              <input type="number" name="max_price" value="<%= params[:max_price] %>"
+                class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+            </div>
+          </div>
+
+          <div class="bg-surface shadow-soft rounded-card p-4">
+            <label class="block text-xs font-medium text-ink mb-2">Minimum rating</label>
+            <select name="min_rating" onchange="this.form.requestSubmit()"
+              class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+              <option value="">Any</option>
+              <% [4, 3, 2].each do |stars| %>
+                <option value="<%= stars %>" <%= "selected" if params[:min_rating].to_s == stars.to_s %>><%= stars %>+ stars</option>
+              <% end %>
+            </select>
+          </div>
+
+          <div class="bg-surface shadow-soft rounded-card p-4 flex items-center gap-2">
+            <input type="checkbox" name="sale" value="true" id="filter_sale" <%= "checked" if params[:sale].present? %>
+              class="accent-accent-2 size-4">
+            <label for="filter_sale" class="text-sm text-ink">On sale only</label>
+          </div>
+
+          <div class="bg-surface shadow-soft rounded-card p-4 flex items-center gap-2">
+            <input type="checkbox" name="in_stock" value="true" id="filter_in_stock" <%= "checked" if params[:in_stock].present? %>
+              class="accent-accent-2 size-4">
+            <label for="filter_in_stock" class="text-sm text-ink">In stock only</label>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <button type="submit"
+              class="gradient-navy text-white rounded-pill px-4 py-2.5 text-sm font-medium shadow-soft hover:shadow-lifted transition-all duration-fast ease-premium">
+              Apply filters
+            </button>
+            <%= link_to "Clear filters", products_path, class: "text-center text-muted hover:text-accent text-sm transition-colors" %>
+          </div>
+        <% end %>
+      </div>
+    </aside>
+
+    <div>
+      <% if @products.any? %>
+        <div class="flex items-center justify-between mb-6 gap-4">
+          <p class="text-sm text-muted"><%= pluralize(@products.total_count, "product") %></p>
+          <%= form_with url: products_path, method: :get, class: "flex items-center gap-2" do %>
+            <% params.except(:sort, :page, :controller, :action).each do |key, value| %>
+              <%= hidden_field_tag key, value %>
+            <% end %>
+            <label for="sort_select" class="text-xs font-medium text-muted hidden sm:inline">Sort by</label>
+            <select id="sort_select" name="sort" onchange="this.form.requestSubmit()"
+              class="rounded-card bg-surface shadow-soft px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 transition-shadow">
+              <option value="newest" <%= "selected" if params[:sort].blank? || params[:sort] == "newest" %>>Newest</option>
+              <option value="price_asc" <%= "selected" if params[:sort] == "price_asc" %>>Price: Low to High</option>
+              <option value="price_desc" <%= "selected" if params[:sort] == "price_desc" %>>Price: High to Low</option>
+            </select>
+          <% end %>
+        </div>
+        <%= render "shared/product_grid", products: @products %>
+      <% else %>
+        <div class="text-center py-20">
+          <div class="size-16 mx-auto mb-4 rounded-pill bg-surface shadow-soft flex items-center justify-center">
+            <%= icon :search, css_class: "size-6 text-muted" %>
+          </div>
+          <p class="text-muted">No products found.</p>
+          <div class="flex items-center justify-center gap-4 mt-2">
+            <%= link_to "Clear filters", products_path, class: "text-accent hover:text-accent-dark text-sm font-medium" %>
+            <span class="text-border">&middot;</span>
+            <%= link_to "Request this product", new_product_request_path(product_name: params[:q]), class: "text-accent hover:text-accent-dark text-sm font-medium" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

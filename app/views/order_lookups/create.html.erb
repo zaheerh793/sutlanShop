@@ -1,0 +1,49 @@
+<div class="max-w-3xl mx-auto px-6 py-16 md:py-20">
+  <%= link_to "← Track another order", new_order_lookup_path, class: "text-sm text-muted hover:text-accent transition-colors mb-4 inline-block" %>
+
+  <div class="flex items-center justify-between gap-3 mb-1">
+    <div class="flex items-center gap-3">
+      <h1 class="font-display italic font-semibold text-2xl text-ink tracking-tight">Order <%= @order.order_number %></h1>
+      <%= render "shared/status_badge", status: @order.status %>
+    </div>
+    <%= link_to "Download Invoice", order_invoice_path(@order.order_number, email: params[:email]), target: "_blank", rel: "noopener",
+          class: "text-sm text-accent hover:underline transition-colors shrink-0" %>
+  </div>
+  <p class="text-muted mb-8">Placed <%= @order.created_at.strftime("%B %-d, %Y") %></p>
+
+  <%= render "shared/order_details", order: @order %>
+
+  <% if @order.return_requestable? %>
+    <div class="mt-10 border-t border-border pt-8">
+      <h2 class="font-display font-semibold text-lg text-ink tracking-tight mb-4">Request a Return</h2>
+      <%= form_with url: return_requests_path, data: { turbo: false }, class: "space-y-4" do |f| %>
+        <%= hidden_field_tag :order_number, @order.order_number %>
+        <%= hidden_field_tag :email, params[:email] %>
+
+        <div>
+          <p class="block text-sm font-medium text-ink mb-1.5">What would you like?</p>
+          <div class="space-y-2">
+            <label class="flex items-center gap-3 border border-border rounded-card px-4 py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:ring-1 has-[:checked]:ring-accent transition-colors">
+              <input type="radio" name="return_request[resolution_type]" value="refund" checked class="accent-accent size-4">
+              <span class="text-sm text-ink">Refund</span>
+            </label>
+            <label class="flex items-center gap-3 border border-border rounded-card px-4 py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:ring-1 has-[:checked]:ring-accent transition-colors">
+              <input type="radio" name="return_request[resolution_type]" value="exchange" class="accent-accent size-4">
+              <span class="text-sm text-ink">Exchange for a different size/color</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="return_request_reason" class="block text-sm font-medium text-ink mb-1.5">Tell us what's wrong</label>
+          <textarea name="return_request[reason]" id="return_request_reason" rows="4" required
+            placeholder="e.g. Wrong size arrived, the color doesn't match, arrived damaged…"
+            class="w-full rounded-card border border-border px-3 py-2.5 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow"></textarea>
+        </div>
+
+        <%= f.submit "Submit Return Request",
+              class: "w-full bg-primary text-canvas rounded-pill px-6 py-3.5 font-semibold uppercase tracking-wide hover:bg-primary-dark transition-colors cursor-pointer" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

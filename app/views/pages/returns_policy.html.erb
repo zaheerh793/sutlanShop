@@ -1,0 +1,52 @@
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+  <nav class="flex items-center gap-2 text-sm text-muted mb-6">
+    <%= link_to "Home", root_path, class: "hover:text-accent transition-colors" %>
+    <%= icon :chevron_right, css_class: "size-3.5" %>
+    <span class="text-ink font-medium">Returns &amp; Refund Policy</span>
+  </nav>
+
+  <h1 class="font-display italic font-semibold text-3xl md:text-4xl text-ink tracking-tight mb-3">Returns &amp; Refund Policy</h1>
+  <p class="text-sm text-muted mb-10">Last updated <%= @last_updated.strftime("%B %-d, %Y") %></p>
+
+  <div class="space-y-8">
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Return window</h2>
+      <p class="text-muted leading-relaxed">You can request a return within 30 days of delivery.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">What qualifies</h2>
+      <p class="text-muted leading-relaxed mb-3">To be eligible for a return, an item must be:</p>
+      <ul class="list-disc pl-5 space-y-1.5 text-muted leading-relaxed">
+        <li>Unused, unwashed, and in its original packaging</li>
+        <li>Accompanied by the order it came from</li>
+      </ul>
+      <p class="text-muted leading-relaxed mt-3">For hygiene reasons, we can't accept returns on bedding that's been washed or used, unless the item arrived damaged, defective, or different from what you ordered — in that case it's on us, no exceptions.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">How to request a return</h2>
+      <p class="text-muted leading-relaxed">Sign in, go to Account → Orders, open the delivered order, and request a return — tell us the reason and we'll review it. If you checked out as a guest, look up your order via <%= link_to "Track Your Order", new_order_lookup_path, class: "text-accent hover:underline" %> and request the return from there.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Refunds</h2>
+      <p class="text-muted leading-relaxed">Once we've received and inspected the returned item, we'll confirm your refund by email. Orders paid via EasyPaisa or JazzCash are refunded back to the original payment method. Cash on Delivery orders are refunded via bank transfer — we'll ask for your account details once the return is approved.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Exchanges</h2>
+      <p class="text-muted leading-relaxed">Want a different size or color instead of a refund? Mention that when you request the return and we'll sort out the swap once the original item is back with us.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Cancelling before delivery</h2>
+      <p class="text-muted leading-relaxed">This return process is for orders you've already received. If your order hasn't shipped yet, you can cancel it directly from your account (or via order tracking as a guest) instead — no return needed.</p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink tracking-tight mb-3">Contact us</h2>
+      <p class="text-muted leading-relaxed">Questions about a return? Email <a href="mailto:support@linenandclay.pk" class="text-accent hover:underline">support@linenandclay.pk</a> with your order number.</p>
+    </section>
+  </div>
+</div>

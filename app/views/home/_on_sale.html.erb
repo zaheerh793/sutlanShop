@@ -1,0 +1,22 @@
+<% return unless @on_sale.any? %>
+<section class="bg-primary">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-28">
+    <div class="flex items-end justify-between mb-10 md:mb-14">
+      <div>
+        <p class="text-xs uppercase tracking-[0.2em] text-gradient-gold font-bold mb-3">Limited Time</p>
+        <h2 class="font-display italic font-semibold text-3xl md:text-4xl text-white tracking-tight">On Sale</h2>
+        <p class="text-sm text-white/60 mt-2">Real markdowns on real inventory, while stock lasts.</p>
+      </div>
+      <%= link_to products_path(sale: true), class: "hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-accent-2 transition-colors group" do %>
+        Shop the sale <%= icon :arrow_right, css_class: "size-3.5 transition-transform duration-fast ease-premium group-hover:translate-x-1" %>
+      <% end %>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5" data-controller="reveal" data-reveal-effect-value="fade-up">
+      <% @on_sale.each do |product| %>
+        <div class="bg-canvas rounded-card p-3 md:p-4 shadow-glass">
+          <%= render "shared/product_card", product: product %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

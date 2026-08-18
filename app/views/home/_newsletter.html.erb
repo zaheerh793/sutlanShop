@@ -1,0 +1,25 @@
+<section class="relative overflow-hidden bg-surface">
+  <div class="absolute -top-24 -left-20 size-72 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+  <div class="absolute -bottom-28 -right-16 size-80 rounded-full bg-accent-2/20 blur-3xl" aria-hidden="true"></div>
+
+  <div data-controller="reveal" data-reveal-effect-value="scale" class="relative max-w-2xl mx-auto px-4 sm:px-6 py-20 md:py-24 text-center">
+    <div class="glass rounded-card border border-white/20 shadow-soft px-6 py-10 md:px-14 md:py-14">
+      <p class="text-xs uppercase tracking-[0.2em] text-accent font-bold mb-4">Stay In Touch</p>
+      <h2 class="font-display italic font-semibold text-3xl md:text-4xl text-ink mb-3 tracking-tight">Join the list</h2>
+      <p class="text-sm text-muted mb-8">New arrivals and seasonal offers, occasionally. No spam, unsubscribe any time.</p>
+
+      <div id="newsletter_form_home" class="max-w-md mx-auto" data-controller="newsletter">
+        <%= form_with url: subscribers_path, method: :post, data: { action: "submit->newsletter#submit" }, class: "flex flex-col sm:flex-row gap-3" do %>
+          <%= hidden_field_tag :dom_id, "newsletter_form_home" %>
+          <%= hidden_field_tag :theme, "light" %>
+          <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address"
+            data-newsletter-target="input"
+            class="flex-1 min-w-0 rounded-pill border border-border px-5 py-3.5 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent shadow-soft">
+          <button type="submit" class="rounded-pill gradient-navy text-white text-sm font-semibold uppercase tracking-wide px-7 py-3.5 hover:shadow-lifted transition-all duration-fast ease-premium shrink-0">
+            Subscribe
+          </button>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>

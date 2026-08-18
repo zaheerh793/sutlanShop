@@ -1,0 +1,32 @@
+<% return unless @reviews.any? %>
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-28 border-t border-border">
+  <p class="text-xs uppercase tracking-[0.2em] text-accent font-bold mb-3">Testimonials</p>
+  <h2 class="font-display italic font-semibold text-3xl md:text-4xl text-ink mb-2 tracking-tight">What Customers Say</h2>
+  <p class="text-sm text-muted mb-10 md:mb-14">Real reviews from real orders.</p>
+
+  <div class="grid md:grid-cols-3 gap-6" data-controller="reveal" data-reveal-effect-value="fade-up">
+    <% @reviews.first(6).each do |review| %>
+      <div class="rounded-card bg-canvas shadow-soft hover:shadow-lifted transition-shadow duration-base ease-premium p-7 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-0.5">
+            <% 1.upto(5) do |n| %>
+              <%= icon n <= review.rating ? :star_filled : :star, css_class: "size-4 text-accent-2" %>
+            <% end %>
+          </div>
+          <% if review.order_item.present? %>
+            <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-accent">
+              <%= icon :check, css_class: "size-3" %> Verified Purchase
+            </span>
+          <% end %>
+        </div>
+
+        <p class="text-ink text-sm leading-relaxed line-clamp-4">&ldquo;<%= review.comment %>&rdquo;</p>
+
+        <div class="mt-auto pt-3 border-t border-border flex items-center justify-between text-xs text-muted">
+          <span class="font-semibold text-ink"><%= review.user.first_name.presence || "Verified Customer" %></span>
+          <%= link_to review.product.title, product_path(review.product), class: "hover:text-accent transition-colors truncate max-w-[45%]" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

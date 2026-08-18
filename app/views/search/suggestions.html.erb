@@ -1,0 +1,54 @@
+<% if @query.length >= SearchController::MIN_QUERY_LENGTH %>
+  <% if @products.any? || @categories.any? %>
+    <% if @categories.any? %>
+      <div class="mb-4">
+        <p class="text-xs font-medium uppercase tracking-wide text-muted mb-2">Categories</p>
+        <div class="flex flex-wrap gap-2">
+          <% @categories.each do |category| %>
+            <%= link_to category.name, category_path(category),
+                  class: "text-sm rounded-pill border border-border px-3 py-1.5 text-ink hover:border-accent hover:text-accent transition-colors" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @products.any? %>
+      <p class="text-xs font-medium uppercase tracking-wide text-muted mb-2">Products</p>
+      <div class="divide-y divide-border">
+        <% @products.each do |product| %>
+          <%= link_to product_path(product), data: { turbo_frame: "_top" },
+                class: "flex items-center gap-3 py-2.5 group" do %>
+            <div class="size-12 rounded-card bg-surface border border-border overflow-hidden shrink-0">
+              <% if product.images.attached? %>
+                <%= image_tag product.images.first.variant(:micro), alt: product.title, class: "w-full h-full object-cover" %>
+              <% else %>
+                <%= product_placeholder_svg(product) %>
+              <% end %>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-ink font-medium truncate group-hover:text-accent transition-colors"><%= product.title %></p>
+              <p class="text-xs text-muted"><%= product.category.name %></p>
+            </div>
+            <p class="text-sm text-ink font-semibold shrink-0"><%= money(product.effective_price) %></p>
+          <% end %>
+        <% end %>
+      </div>
+
+      <%= link_to "See all results for “#{@query}”", products_path(q: @query), data: { turbo_frame: "_top" },
+            class: "block text-center text-sm font-semibold text-accent hover:text-accent-dark mt-4 transition-colors" %>
+    <% end %>
+  <% else %>
+    <div class="text-center py-6">
+      <%= icon :search, css_class: "size-8 text-border mx-auto mb-3" %>
+      <p class="text-sm text-muted">No results for “<%= @query %>”</p>
+    </div>
+  <% end %>
+<% elsif @popular_categories.present? %>
+  <p class="text-xs font-medium uppercase tracking-wide text-muted mb-2">Popular categories</p>
+  <div class="flex flex-wrap gap-2">
+    <% @popular_categories.each do |category| %>
+      <%= link_to category.name, category_path(category),
+            class: "text-sm rounded-pill border border-border px-3 py-1.5 text-ink hover:border-accent hover:text-accent transition-colors" %>
+    <% end %>
+  </div>
+<% end %>

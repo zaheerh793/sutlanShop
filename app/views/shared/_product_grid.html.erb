@@ -1,0 +1,31 @@
+<%
+  next_page_url = products.last_page? ? nil : url_for(params.to_unsafe_h.merge(page: products.next_page))
+%>
+<div data-controller="infinite-scroll" data-infinite-scroll-url-value="<%= next_page_url %>">
+  <div id="products_grid" data-infinite-scroll-target="grid" class="grid grid-cols-2 md:grid-cols-3 gap-x-5 gap-y-10 mb-10">
+    <% products.each do |product| %>
+      <%= render "shared/product_card", product: product %>
+    <% end %>
+  </div>
+
+  <div data-infinite-scroll-target="pagination">
+    <%= paginate products %>
+  </div>
+
+  <div data-infinite-scroll-target="loadMoreWrap" class="hidden py-4">
+    <button type="button" data-action="infinite-scroll#loadMoreClick"
+      class="mx-auto block gradient-navy text-white rounded-pill px-8 py-3 text-sm font-semibold shadow-soft hover:shadow-lifted transition-all duration-fast ease-premium">
+      Load More Products
+    </button>
+  </div>
+
+  <div data-infinite-scroll-target="spinner" class="hidden gap-2 py-8 text-sm text-muted">
+    <svg class="animate-spin size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" stroke-opacity="0.25"/>
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    Loading more…
+  </div>
+
+  <p data-infinite-scroll-target="end" class="hidden text-center text-sm text-muted py-8">You've seen every product here.</p>
+</div>

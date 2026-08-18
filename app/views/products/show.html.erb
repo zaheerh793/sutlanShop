@@ -1,0 +1,372 @@
+<%
+  if @product.images.attached?
+    set_meta_tags og: { image: rails_blob_url(@product.images.first) }
+  end
+%>
+<%= content_for :head do %>
+  <script type="application/ld+json">
+    <%== {
+      "@context" => "https://schema.org",
+      "@type" => "BreadcrumbList",
+      "itemListElement" => [
+        { "@type" => "ListItem", "position" => 1, "name" => @product.category.name, "item" => category_url(@product.category) },
+        { "@type" => "ListItem", "position" => 2, "name" => @product.title, "item" => product_url(@product) }
+      ]
+    }.to_json %>
+  </script>
+  <script type="application/ld+json">
+    <%==
+      product_schema = {
+        "@context" => "https://schema.org",
+        "@type" => "Product",
+        "name" => @product.title,
+        "description" => @product.short_description.presence || @product.description.to_s.truncate(300),
+        "sku" => @product.sku,
+        "offers" => {
+          "@type" => "Offer",
+          "url" => product_url(@product),
+          "priceCurrency" => "PKR",
+          "price" => @product.effective_price,
+          "availability" => @product.in_stock? ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+        }
+      }
+      product_schema["image"] = rails_blob_url(@product.images.first) if @product.images.attached?
+      if @product.reviews_count.to_i > 0
+        product_schema["aggregateRating"] = {
+          "@type" => "AggregateRating", "ratingValue" => @product.avg_rating, "reviewCount" => @product.reviews_count
+        }
+      end
+      product_schema.to_json
+    %>
+  </script>
+<% end %>
+
+<div class="max-w-6xl mx-auto px-6 py-12">
+  <nav class="text-sm text-muted mb-6">
+    <%= link_to @product.category.name, category_path(@product.category), class: "hover:text-ink" %> / <%= @product.title %>
+  </nav>
+
+  <div class="grid md:grid-cols-2 gap-12">
+    <div class="flex flex-col-reverse md:flex-row gap-3" data-controller="modal">
+      <% if @product.images.count > 1 %>
+        <div class="flex md:flex-col gap-3 overflow-x-auto md:overflow-visible md:w-20 shrink-0">
+          <% @product.images.each do |image| %>
+            <button type="button" data-action="click->modal#zoom" data-full-src="<%= url_for(image) %>"
+              class="aspect-square w-16 md:w-full shrink-0 rounded-card bg-surface border border-border overflow-hidden">
+              <%= image_tag image.variant(:micro), alt: @product.title, class: "w-full h-full object-cover" %>
+            </button>
+          <% end %>
+        </div>
+      <% end %>
+      <div class="relative aspect-square rounded-card bg-surface border border-border overflow-hidden flex-1">
+        <% if @product.images.attached? %>
+          <button type="button" data-action="click->modal#zoom" data-full-src="<%= url_for(@product.images.first) %>" class="block w-full h-full cursor-zoom-in">
+            <%= image_tag @product.images.first, alt: @product.title, class: "w-full h-full object-cover" %>
+          </button>
+          <span class="absolute bottom-2 right-2 bg-canvas/90 rounded-pill p-1.5 pointer-events-none">
+            <%= icon :zoom_in, css_class: "size-4 text-ink" %>
+          </span>
+        <% else %>
+          <%= product_placeholder_svg(@product) %>
+        <% end %>
+      </div>
+
+      <dialog data-modal-target="dialog" data-action="click->modal#closeOnBackdrop"
+        class="backdrop:bg-ink/70 bg-transparent p-0 max-w-3xl w-[calc(100%-2rem)]">
+        <div class="relative">
+          <button type="button" data-action="modal#close" aria-label="Close image" class="absolute -top-3 -right-3 bg-canvas rounded-full p-2 shadow-lifted text-ink">
+            <%= icon :close, css_class: "size-5" %>
+          </button>
+          <img data-modal-target="image" src="" alt="<%= @product.title %>" class="w-full max-h-[85vh] object-contain rounded-card bg-canvas">
+        </div>
+      </dialog>
+    </div>
+
+    <div data-controller="variant-selector sticky-cta"
+         data-variant-selector-variants-value="<%= @variants.map { |v| { id: v.id, size: v.size, color: v.color, color_hex: v.color_hex, stock_quantity: v.stock_quantity, price: v.price } }.to_json %>">
+      <p class="text-xs text-muted uppercase tracking-wide mb-2"><%= @product.material %><%= " · #{@product.thread_count} TC" if @product.thread_count %></p>
+      <div class="flex items-start justify-between gap-4 mb-1">
+        <h1 class="font-display font-semibold text-3xl text-ink tracking-tight"><%= @product.title %></h1>
+        <%= render "shared/wishlist_button", product: @product %>
+      </div>
+      <% if @product.reviews_count > 0 %>
+        <p class="text-sm text-muted mb-3">
+          <%= "★" * @product.avg_rating.round %><%= "☆" * (5 - @product.avg_rating.round) %>
+          <span class="ml-1"><%= @product.avg_rating %> (<%= pluralize(@product.reviews_count, "review") %>)</span>
+        </p>
+      <% end %>
+      <p data-variant-selector-target="price" class="text-2xl text-primary font-bold mb-4"></p>
+      <p class="text-muted mb-6"><%= @product.short_description.presence || @product.description %></p>
+
+      <% sizes = @variants.map(&:size).compact.uniq %>
+      <% if sizes.any? %>
+        <div class="mb-5">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-sm font-medium text-ink">Size</p>
+            <div data-controller="modal">
+              <button type="button" data-action="modal#open" class="inline-flex items-center gap-1 text-xs font-medium text-accent hover:text-accent-dark">
+                <%= icon :ruler, css_class: "size-3.5" %> Size guide
+              </button>
+              <dialog data-modal-target="dialog" data-action="click->modal#closeOnBackdrop"
+                class="backdrop:bg-ink/50 bg-canvas text-ink rounded-card border border-border p-0 max-w-md w-[calc(100%-2rem)]">
+                <div class="p-6">
+                  <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display font-semibold text-lg text-ink">Size Guide</h3>
+                    <button type="button" data-action="modal#close" aria-label="Close" class="text-muted hover:text-ink">
+                      <%= icon :close, css_class: "size-5" %>
+                    </button>
+                  </div>
+                  <table class="w-full text-sm">
+                    <thead>
+                      <tr class="text-left text-muted border-b border-border">
+                        <th class="pb-2 font-medium">Size</th>
+                        <th class="pb-2 font-medium">Inches</th>
+                        <th class="pb-2 font-medium">Centimeters</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border">
+                      <% bedding_dimensions_for(sizes).each_value do |dim| %>
+                        <tr>
+                          <td class="py-2 text-ink font-medium"><%= dim[:label] %></td>
+                          <td class="py-2 text-muted"><%= dim[:inches] %></td>
+                          <td class="py-2 text-muted"><%= dim[:cm] %></td>
+                        </tr>
+                      <% end %>
+                    </tbody>
+                  </table>
+                </div>
+              </dialog>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <% sizes.each do |size| %>
+              <button type="button" data-size="<%= size %>" data-action="click->variant-selector#chooseSize"
+                data-variant-selector-target="sizeButton"
+                class="border border-border rounded-card px-3 py-1.5 text-sm hover:border-primary">
+                <%= size.titleize %>
+              </button>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <% colors = @variants.map { |v| [v.color, v.color_hex] }.uniq %>
+      <% if colors.any? %>
+        <div class="mb-6">
+          <p class="text-sm font-medium text-ink mb-2">Color</p>
+          <div class="flex flex-wrap gap-2">
+            <% colors.each do |color, hex| %>
+              <button type="button" data-color="<%= color %>" data-action="click->variant-selector#chooseColor"
+                data-variant-selector-target="colorButton" title="<%= color %>" aria-label="Color: <%= color %>"
+                class="h-8 w-8 rounded-full border border-border"
+                style="background-color: <%= hex.presence || '#EEE' %>"></button>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <p data-variant-selector-target="stock" class="text-sm text-accent-dark mb-6"></p>
+
+      <%= form_with url: cart_items_path, method: :post do |f| %>
+        <%= hidden_field_tag "product_variant_id", nil, data: { variant_selector_target: "variantId" } %>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center border border-border rounded-pill shrink-0" data-controller="quantity-picker">
+            <button type="button" data-action="quantity-picker#decrement" aria-label="Decrease quantity"
+              class="size-11 flex items-center justify-center text-ink hover:text-accent transition-colors">
+              <%= icon :minus, css_class: "size-3.5" %>
+            </button>
+            <%= number_field_tag "quantity", 1, min: 1, max: 10, "aria-label": "Quantity",
+                  data: { quantity_picker_target: "input" },
+                  class: "w-10 text-center border-0 bg-transparent text-sm focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" %>
+            <button type="button" data-action="quantity-picker#increment" aria-label="Increase quantity"
+              class="size-11 flex items-center justify-center text-ink hover:text-accent transition-colors">
+              <%= icon :plus, css_class: "size-3.5" %>
+            </button>
+          </div>
+          <%= f.submit "Add to Cart",
+                class: "flex-1 bg-primary text-canvas rounded-pill px-6 py-3.5 font-medium hover:bg-primary-dark transition-colors cursor-pointer",
+                data: { variant_selector_target: "submit", sticky_cta_target: "sentinel" } %>
+        </div>
+      <% end %>
+
+      <%= form_with url: stock_alerts_path, method: :post, class: "mt-3", data: { variant_selector_target: "notifyForm" }, hidden: true do %>
+        <%= hidden_field_tag "product_variant_id", nil, data: { variant_selector_target: "variantId" } %>
+        <p class="text-sm font-medium text-ink mb-2">Notify me when back in stock</p>
+        <div id="stock_alert_form" class="flex gap-2">
+          <input type="email" name="email" required placeholder="you@example.com"
+            class="flex-1 rounded-pill border border-border px-4 py-2.5 text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow">
+          <button type="submit" class="bg-ink text-canvas rounded-pill px-5 py-2.5 text-sm font-semibold hover:bg-ink/90 transition-colors cursor-pointer">
+            Notify Me
+          </button>
+        </div>
+      <% end %>
+
+      <div class="flex items-center gap-5 mt-5 text-xs text-muted">
+        <span class="flex items-center gap-1.5"><%= icon :truck, css_class: "size-4" %> Free shipping over Rs. 5,000</span>
+        <span class="flex items-center gap-1.5"><%= icon :check, css_class: "size-4" %> 30-day returns</span>
+      </div>
+
+      <div data-sticky-cta-target="bar"
+        style="bottom: calc(env(safe-area-inset-bottom) + 4.75rem);"
+        class="fixed inset-x-0 z-30 md:hidden flex items-center gap-3 bg-canvas border-t border-border px-4 py-3 shadow-lifted translate-y-full transition-transform duration-base ease-premium">
+        <div class="min-w-0 flex-1">
+          <p class="text-xs text-muted truncate"><%= @product.title %></p>
+          <p data-variant-selector-target="price" class="text-lg font-bold text-ink"></p>
+        </div>
+        <%= form_with url: cart_items_path, method: :post, class: "shrink-0" do %>
+          <%= hidden_field_tag "product_variant_id", nil, data: { variant_selector_target: "variantId" } %>
+          <%= hidden_field_tag "quantity", 1 %>
+          <%= submit_tag "Add to Cart",
+                class: "bg-primary text-canvas rounded-pill px-5 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer",
+                data: { variant_selector_target: "submit" } %>
+        <% end %>
+      </div>
+
+      <div class="mt-10 divide-y divide-border border-t border-b border-border">
+        <% if @product.description.present? %>
+          <div data-controller="disclosure">
+            <button type="button" data-disclosure-target="trigger" data-action="disclosure#toggle"
+              aria-expanded="true" aria-controls="panel-details"
+              class="w-full flex items-center justify-between gap-4 py-4 text-left">
+              <span class="text-xs font-medium text-ink">Details</span>
+              <span data-disclosure-target="icon" class="shrink-0 rotate-180 transition-transform duration-fast ease-premium">
+                <%= icon :chevron_down, css_class: "size-4 text-muted" %>
+              </span>
+            </button>
+            <div id="panel-details" data-disclosure-target="panel" class="pb-4 text-sm text-muted whitespace-pre-line leading-relaxed">
+              <%= @product.description %>
+            </div>
+          </div>
+        <% end %>
+
+        <div data-controller="disclosure">
+          <button type="button" data-disclosure-target="trigger" data-action="disclosure#toggle"
+            aria-expanded="false" aria-controls="panel-shipping"
+            class="w-full flex items-center justify-between gap-4 py-4 text-left">
+            <span class="text-xs font-medium text-ink">Shipping &amp; Returns</span>
+            <span data-disclosure-target="icon" class="shrink-0 transition-transform duration-fast ease-premium">
+              <%= icon :chevron_down, css_class: "size-4 text-muted" %>
+            </span>
+          </button>
+          <div id="panel-shipping" data-disclosure-target="panel" hidden class="pb-4 text-sm text-muted leading-relaxed space-y-1">
+            <p>Free shipping on orders over Rs. 5,000 — standard delivery in 3–7 business days.</p>
+            <p>30-day easy returns on unused items in original packaging, full refund.</p>
+            <p>Pay via EasyPaisa, JazzCash, or Cash on Delivery.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if @related_products.any? %>
+    <div class="mt-20 pt-14 border-t border-border">
+      <h2 class="font-display font-semibold text-2xl text-ink tracking-tight mb-8">You May Also Like</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-10">
+        <% @related_products.each do |product| %>
+          <%= render "shared/product_card", product: product %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="max-w-3xl mt-16 pt-10 border-t border-border">
+    <h2 class="font-display font-semibold text-2xl text-ink tracking-tight mb-6">Reviews</h2>
+
+    <% if @product.reviews_count > 0 %>
+      <% counts = @reviews.reorder(nil).group(:rating).count %>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-6 mb-8 pb-8 border-b border-border">
+        <div class="text-center shrink-0">
+          <p class="font-display text-4xl font-semibold text-ink"><%= @product.avg_rating %></p>
+          <p class="text-accent text-sm"><%= "★" * @product.avg_rating.round %><%= "☆" * (5 - @product.avg_rating.round) %></p>
+          <p class="text-xs text-muted mt-1"><%= pluralize(@product.reviews_count, "review") %></p>
+        </div>
+        <div class="flex-1 space-y-1.5 max-w-xs">
+          <% 5.downto(1) do |star| %>
+            <% count = counts[star] || 0 %>
+            <% pct = @product.reviews_count.positive? ? (count.to_f / @product.reviews_count * 100).round : 0 %>
+            <div class="flex items-center gap-2 text-xs text-muted">
+              <span class="w-3 text-right"><%= star %></span>
+              <%= icon :star_filled, css_class: "size-3 text-accent shrink-0" %>
+              <div class="flex-1 h-1.5 rounded-pill bg-surface overflow-hidden">
+                <div class="h-full bg-accent rounded-pill" style="width: <%= pct %>%"></div>
+              </div>
+              <span class="w-6 text-right"><%= count %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @can_review %>
+      <%= form_with url: product_reviews_path(@product), method: :post, class: "mb-10 space-y-4 bg-surface border border-border rounded-card p-5" do %>
+        <div>
+          <label class="block text-sm font-medium text-ink mb-1">Rating</label>
+          <%= select_tag "review[rating]", options_for_select((1..5).to_a.reverse.map { |n| ["#{n} star#{"s" if n != 1}", n] }),
+                class: "rounded-card border border-border px-3 py-2 bg-canvas text-sm" %>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-ink mb-1">Title (optional)</label>
+          <input type="text" name="review[title]" class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-ink mb-1">Comment</label>
+          <textarea name="review[comment]" rows="3" class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm"></textarea>
+        </div>
+        <%= submit_tag "Submit Review", class: "bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+      <% end %>
+    <% end %>
+
+    <% if @reviews.any? %>
+      <div class="space-y-6">
+        <% @reviews.each do |review| %>
+          <div class="border-b border-border pb-6">
+            <div class="flex items-center justify-between mb-1">
+              <p class="text-ink font-medium"><%= review.user.full_name %></p>
+              <% if review.verified_purchase? %>
+                <span class="text-xs text-accent-dark uppercase tracking-wide">Verified purchase</span>
+              <% end %>
+            </div>
+            <p class="text-sm text-primary mb-1"><%= "★" * review.rating %><%= "☆" * (5 - review.rating) %></p>
+            <p class="text-ink font-medium" ><%= review.title %></p>
+            <p class="text-muted text-sm"><%= review.comment %></p>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-muted">No reviews yet.</p>
+    <% end %>
+  </div>
+
+  <div class="max-w-3xl mt-16 pt-10 border-t border-border">
+    <h2 class="font-display font-semibold text-2xl text-ink tracking-tight mb-6">Questions &amp; Answers</h2>
+
+    <%= form_with model: @new_product_question, url: product_product_questions_path(@product), class: "mb-10 space-y-4 bg-surface border border-border rounded-card p-5" do |f| %>
+      <div>
+        <label class="block text-sm font-medium text-ink mb-1">Ask a question about this product</label>
+        <%= f.text_area :question, rows: 3, required: true, placeholder: "e.g. Does this run true to size?",
+              class: "w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm" %>
+      </div>
+      <% unless user_signed_in? %>
+        <div>
+          <label class="block text-sm font-medium text-ink mb-1">Your email (so we can let you know when it's answered)</label>
+          <%= f.email_field :email, required: true, placeholder: "you@example.com",
+                class: "w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm" %>
+        </div>
+      <% end %>
+      <%= f.submit "Ask Question", class: "bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+    <% end %>
+
+    <% if @product_questions.any? %>
+      <div class="space-y-6">
+        <% @product_questions.each do |product_question| %>
+          <div class="border-b border-border pb-6">
+            <p class="text-ink font-medium mb-1">Q: <%= product_question.question %></p>
+            <p class="text-muted text-sm">A: <%= product_question.answer %></p>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-muted">No questions yet — be the first to ask.</p>
+    <% end %>
+  </div>
+</div>

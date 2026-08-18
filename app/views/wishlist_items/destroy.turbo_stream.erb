@@ -1,0 +1,12 @@
+<%= turbo_stream.replace "wishlist_button_#{@product.id}" do %>
+  <%= render "shared/wishlist_button", product: @product %>
+<% end %>
+
+<%# No-ops on the product page (no matching element there) — on the wishlist
+    index, re-renders the whole grid so the removed card actually disappears,
+    the "N items saved" count stays accurate, and the empty state shows up
+    automatically once the last item is gone. %>
+<%= turbo_stream.replace "wishlist_grid" do %>
+  <%= render "wishlist_items/grid_contents",
+        wishlist_items: current_user.wishlist_items.includes(product: [:category, :product_variants, { images_attachments: :blob }]) %>
+<% end %>

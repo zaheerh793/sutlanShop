@@ -1,0 +1,35 @@
+<%
+  tiles = []
+  tiles << { image: @new_arrivals.first, eyebrow: "Just In", label: "New Arrivals", path: products_path }
+  if (sale_product = @on_sale.first)
+    tiles << { image: sale_product, eyebrow: "Save Now", label: "Shop The Sale", path: products_path(sale: true) }
+  end
+  bedspreads = @categories.find { |c| c.name == "Bedspreads" }
+  if bedspreads
+    tiles << { image: bedspreads.products.merge(Product.visible).first, eyebrow: "Complete The Look", label: "Bedspread Sets", path: category_path(bedspreads) }
+  end
+  tiles = tiles.first(3)
+%>
+<% return if tiles.empty? %>
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24">
+  <div class="grid md:grid-cols-3 gap-4 md:gap-6" data-controller="reveal" data-reveal-effect-value="fade-up">
+    <% tiles.each_with_index do |tile, i| %>
+      <%= link_to tile[:path], class: "group relative block aspect-[3/4] rounded-card overflow-hidden shadow-soft hover:shadow-lifted transition-all duration-base ease-premium #{'md:mt-10' if i == 1}" do %>
+        <% if tile[:image]&.images&.attached? %>
+          <%= image_tag tile[:image].images.first.variant(:thumb), alt: tile[:label], loading: "lazy", class: "absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow ease-premium" %>
+        <% else %>
+          <div class="absolute inset-0 bg-surface-2"></div>
+        <% end %>
+        <div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/10 to-transparent"></div>
+        <div class="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-card"></div>
+        <div class="absolute bottom-0 left-0 p-6">
+          <p class="text-gradient-gold text-xs font-bold uppercase tracking-widest mb-1.5"><%= tile[:eyebrow] %></p>
+          <p class="text-white font-display italic font-semibold text-2xl tracking-tight mb-3"><%= tile[:label] %></p>
+          <span class="inline-flex items-center gap-1.5 text-white text-sm font-semibold glass-dark border border-white/20 rounded-pill px-4 py-2 group-hover:gap-2.5 transition-all">
+            Shop now <%= icon :arrow_right, css_class: "size-3.5" %>
+          </span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

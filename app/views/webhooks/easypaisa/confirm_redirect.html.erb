@@ -1,0 +1,11 @@
+<p>Processing your payment…</p>
+
+<%= form_with url: @confirm_url, method: :post, authenticity_token: false,
+      data: { turbo: false }, id: "easypaisa-confirm-form" do %>
+  <%= hidden_field_tag "auth_token", @auth_token %>
+  <%= hidden_field_tag "postBackURL", @postback_url %>
+<% end %>
+
+<%= javascript_tag nonce: true do %>
+  document.getElementById("easypaisa-confirm-form").submit();
+<% end %>

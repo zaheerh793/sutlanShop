@@ -1,0 +1,21 @@
+#!/usr/bin/env ruby
+
+# Dev-sandbox only, guarded by the path existing: this machine has no system
+# libvips (no root/apt access), so a self-contained copy was installed via
+# micromamba. Its libvips build depends on libhwy, which needs a newer
+# libgcc_s than this machine's system one — the conda env bundles its own
+# compatible libgcc_s, but only if LD_LIBRARY_PATH points at it. Mutating
+# ENV["LD_LIBRARY_PATH"] from *within* an already-running Ruby process does
+# NOT affect how the dynamic linker resolves later dlopen calls (verified) —
+# it must be set before the process starts, hence the re-exec here, as early
+# as possible in boot. See config/initializers/vips_dev_sandbox.rb.
+# Harmless no-op anywhere this path doesn't exist (production, other machines).
+vips_lib_dir = "/home/noor/.local/micromamba/root/envs/vipsenv/lib"
+if File.directory?(vips_lib_dir) && !ENV["LD_LIBRARY_PATH"].to_s.split(":").include?(vips_lib_dir)
+  ENV["LD_LIBRARY_PATH"] = [vips_lib_dir, ENV["LD_LIBRARY_PATH"]].compact.join(":")
+  exec(RbConfig.ruby, $PROGRAM_NAME, *ARGV)
+end
+
+APP_PATH = File.expand_path("../config/application", __dir__)
+require_relative "../config/boot"
+require "rails/commands"

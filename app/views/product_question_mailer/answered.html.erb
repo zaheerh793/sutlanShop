@@ -1,0 +1,9 @@
+<p>Hi,</p>
+
+<p>You asked about <strong><%= @product.title %></strong>:</p>
+<p style="color:#746E63;">"<%= @product_question.question %>"</p>
+
+<p>Our answer:</p>
+<p>"<%= @product_question.answer %>"</p>
+
+<p><%= link_to "View #{@product.title}", product_url(@product) %></p>

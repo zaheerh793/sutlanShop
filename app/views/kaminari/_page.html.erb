@@ -1,0 +1,8 @@
+<% if page.current? %>
+  <span class="size-9 flex items-center justify-center rounded-pill gradient-navy text-white text-sm font-semibold shadow-soft" aria-current="page">
+    <%= page %>
+  </span>
+<% else %>
+  <%= link_to page, url, rel: page.rel,
+        class: "size-9 flex items-center justify-center rounded-pill text-sm font-medium text-ink hover:bg-surface-2 transition-colors" %>
+<% end %>

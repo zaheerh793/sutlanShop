@@ -1,0 +1,56 @@
+<%= render "shared/order_timeline", order: order %>
+
+<div class="divide-y divide-border border-t border-b border-border mb-8">
+  <% order.order_items.each do |item| %>
+    <div class="flex items-center justify-between py-4">
+      <div>
+        <p class="text-ink font-medium"><%= item.product_title %></p>
+        <p class="text-sm text-muted"><%= item.variant_description %> · × <%= item.quantity %></p>
+      </div>
+      <p class="text-ink"><%= money(item.total) %></p>
+    </div>
+  <% end %>
+</div>
+
+<div class="grid md:grid-cols-2 gap-8">
+  <div>
+    <h2 class="font-display font-semibold text-lg tracking-tight text-ink mb-2">Shipping Address</h2>
+    <p class="text-sm text-muted whitespace-pre-line"><%= order.shipping_address.to_lines.join("\n") %></p>
+    <% if order.tracking_number.present? %>
+      <h2 class="font-display font-semibold text-lg tracking-tight text-ink mt-6 mb-2">Tracking</h2>
+      <p class="text-sm text-muted"><%= order.shipping_carrier.presence || "Carrier" %> &middot; <%= order.tracking_number %></p>
+    <% end %>
+    <% if order.return_request.present? %>
+      <h2 class="font-display font-semibold text-lg tracking-tight text-ink mt-6 mb-2">Return Request</h2>
+      <div class="flex items-center gap-2 mb-1">
+        <%= render "shared/status_badge", status: order.return_request.status %>
+        <span class="text-sm text-muted"><%= order.return_request.resolution_type.titleize %> requested</span>
+      </div>
+      <p class="text-sm text-muted">"<%= order.return_request.reason %>"</p>
+    <% end %>
+  </div>
+  <div class="space-y-2">
+    <div class="flex justify-between text-sm text-muted">
+      <span>Subtotal</span>
+      <span><%= money(order.subtotal) %></span>
+    </div>
+    <div class="flex justify-between text-sm text-muted">
+      <span>Shipping</span>
+      <span><%= order.shipping_amount.zero? ? "Free" : money(order.shipping_amount) %></span>
+    </div>
+    <% if order.discount_amount.positive? %>
+      <div class="flex justify-between text-sm text-accent-dark">
+        <span>Discount<%= " (#{order.coupon_code})" if order.coupon_code.present? %></span>
+        <span>-<%= money(order.discount_amount) %></span>
+      </div>
+    <% end %>
+    <div class="flex justify-between text-sm text-muted">
+      <span>Payment method</span>
+      <span class="text-ink"><%= payment_method_label(order) %></span>
+    </div>
+    <div class="flex justify-between text-ink font-medium text-lg pt-2 border-t border-border">
+      <span>Total</span>
+      <span><%= money(order.total_amount) %></span>
+    </div>
+  </div>
+</div>

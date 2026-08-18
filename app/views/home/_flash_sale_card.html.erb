@@ -1,0 +1,36 @@
+<%
+  product = item.product
+  sold_out = product.sold_out?
+%>
+<div class="group relative">
+  <%= link_to product_path(product), class: "block" do %>
+    <div class="relative aspect-square rounded-card bg-surface mb-4 overflow-hidden shadow-soft group-hover:shadow-lifted transition-all duration-base ease-premium">
+      <% if product.images.attached? %>
+        <%= image_tag product.images.first.variant(:thumb), alt: product.title, loading: "lazy",
+              class: "absolute inset-0 w-full h-full object-cover transition-transform duration-slow ease-premium #{"opacity-60 grayscale-[30%]" if sold_out} #{"group-hover:scale-105" unless sold_out}" %>
+      <% else %>
+        <%= product_placeholder_svg(product) %>
+      <% end %>
+
+      <div class="absolute top-3 left-3">
+        <% if sold_out %>
+          <span class="bg-primary text-white text-[10px] font-bold tracking-widest uppercase px-2.5 py-1.5 rounded-pill">Sold Out</span>
+        <% else %>
+          <span class="gradient-gold text-primary-dark text-[10px] font-bold tracking-widest uppercase px-2.5 py-1.5 rounded-pill shadow-soft">-<%= item.discount_percent %>%</span>
+        <% end %>
+      </div>
+    </div>
+
+    <p class="text-[11px] text-muted uppercase tracking-widest mb-1.5"><%= product.category.name %></p>
+    <h3 class="text-ink font-semibold leading-snug mb-1.5 group-hover:text-accent transition-colors"><%= product.title %></h3>
+
+    <div class="flex items-center gap-2">
+      <span class="text-gradient-gold font-bold"><%= money(item.flash_price) %></span>
+      <span class="text-muted text-sm line-through"><%= money(product.base_price) %></span>
+    </div>
+  <% end %>
+
+  <div class="absolute top-3 right-3 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
+    <%= render "shared/wishlist_button", product: product, compact: true %>
+  </div>
+</div>

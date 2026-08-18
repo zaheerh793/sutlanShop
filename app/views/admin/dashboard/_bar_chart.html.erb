@@ -1,0 +1,20 @@
+<%
+  width ||= 600
+  height ||= 160
+  value_format ||= :number
+  geo = bar_chart_geometry(series, width: width, height: height, value_format: value_format)
+  points_json = geo[:bars].map { |b| { x: b[:center_x], y: b[:y], label: b[:label], display: b[:display] } }.to_json
+%>
+<div class="relative" data-controller="chart-tooltip" data-chart-tooltip-points-value="<%= points_json %>">
+  <svg data-chart-tooltip-target="svg" viewBox="0 0 <%= width %> <%= height %>" preserveAspectRatio="none"
+    class="w-full" style="height: <%= height %>px" role="img" aria-label="<%= title %>">
+    <% geo[:bars].each do |bar| %>
+      <rect x="<%= bar[:x] %>" y="<%= bar[:y] %>" width="<%= bar[:width] %>" height="<%= bar[:height] %>"
+        rx="1.5" fill="var(--color-accent)" fill-opacity="0.8"/>
+    <% end %>
+    <line data-chart-tooltip-target="crosshair" x1="0" y1="0" x2="0" y2="<%= height %>"
+      stroke="var(--color-border)" stroke-width="1" class="hidden"/>
+  </svg>
+  <div data-chart-tooltip-target="tooltip"
+    class="hidden absolute -top-8 -translate-x-1/2 bg-ink text-canvas text-xs px-2 py-1 rounded-card whitespace-nowrap pointer-events-none z-10"></div>
+</div>

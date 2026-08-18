@@ -1,0 +1,19 @@
+<p class="text-muted mb-8"><%= pluralize(wishlist_items.size, "item") %> saved</p>
+
+<% if wishlist_items.any? %>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-10">
+    <% wishlist_items.each do |item| %>
+      <div id="wishlist_item_<%= item.product.id %>">
+        <%= render "shared/product_card", product: item.product %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="text-center py-20">
+    <%= icon :heart, css_class: "size-12 text-border mx-auto mb-5" %>
+    <p class="text-ink font-medium mb-1">Nothing saved yet</p>
+    <p class="text-muted text-sm mb-6">Tap the heart on any product to save it here.</p>
+    <%= link_to "Shop All Bedding", products_path,
+          class: "inline-flex items-center gap-2 bg-primary text-canvas rounded-pill px-6 py-3 font-medium hover:bg-primary-dark transition-colors duration-fast ease-premium" %>
+  </div>
+<% end %>

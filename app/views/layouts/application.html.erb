@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html class="overflow-x-hidden">
+  <head>
+    <%= javascript_tag nonce: true do %>
+      (function () {
+        var stored = localStorage.getItem("theme");
+        var theme = stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    <% end %>
+
+    <%= display_meta_tags site: "Linen & Clay", reverse: true,
+          description: "Soft, honestly-made cotton, linen, and sateen bedding — sheet sets, duvet covers, and more.",
+          og: { image: "#{request.base_url}/icon.png" } %>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Linen & Clay">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <script type="application/ld+json">
+      <%== {
+        "@context" => "https://schema.org",
+        "@type" => "Organization",
+        "name" => "Linen & Clay",
+        "url" => root_url,
+        "logo" => "#{request.base_url}/icon.png"
+      }.to_json %>
+    </script>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="manifest" href="<%= pwa_manifest_path %>">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-canvas text-ink font-sans min-h-screen flex flex-col pb-16 md:pb-0 overflow-x-hidden"
+    data-controller="quick-view" data-action="keydown.esc->quick-view#close">
+    <a href="#main-content"
+       class="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:top-3 focus:left-3 focus:bg-ink focus:text-canvas focus:px-4 focus:py-2 focus:rounded-card">
+      Skip to content
+    </a>
+
+    <%= render "shared/flash" %>
+    <%= render "shared/header" %>
+
+    <main id="main-content" class="flex-1">
+      <%= yield %>
+    </main>
+
+    <%= render "shared/footer" %>
+    <%= render "shared/mobile_tabbar" %>
+    <%= render "shared/quick_view_dialog" %>
+  </body>
+</html>

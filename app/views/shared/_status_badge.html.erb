@@ -1,0 +1,10 @@
+<%
+  status = status.to_s
+  badge_class = case status
+  when "paid", "delivered", "published", "approved", "active", "completed", "answered" then "bg-accent-2/15 text-accent-2"
+  when "processing", "shipped" then "bg-accent/15 text-accent-dark"
+  when "cancelled", "refunded", "archived", "failed", "rejected" then "bg-danger/15 text-danger"
+  else "bg-surface text-muted"
+  end
+%>
+<span class="inline-block rounded-pill px-2.5 py-1 text-xs font-medium <%= badge_class %>"><%= status.titleize %></span>

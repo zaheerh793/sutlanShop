@@ -1,0 +1,129 @@
+<%= turbo_frame_tag "cart_items" do %>
+  <% if cart_items.any? %>
+    <div class="grid lg:grid-cols-[1fr_360px] gap-10 items-start">
+      <div class="divide-y divide-border border-t border-b border-border">
+        <% cart_items.each do |item| %>
+          <div class="flex items-center gap-4 sm:gap-5 py-5">
+            <%= link_to product_path(item.product), data: { turbo_frame: "_top" }, class: "shrink-0" do %>
+              <div class="h-24 w-24 rounded-card bg-surface border border-border overflow-hidden">
+                <% if item.product.images.attached? %>
+                  <%= image_tag item.product.images.first.variant(:micro), alt: item.product.title, class: "w-full h-full object-cover" %>
+                <% else %>
+                  <%= product_placeholder_svg(item.product) %>
+                <% end %>
+              </div>
+            <% end %>
+
+            <div class="flex-1 min-w-0">
+              <%= link_to item.product.title, product_path(item.product), data: { turbo_frame: "_top" },
+                    class: "text-ink font-medium hover:text-accent transition-colors" %>
+              <p class="text-sm text-muted mt-0.5"><%= item.product_variant.label %></p>
+              <p class="text-sm text-ink mt-1 sm:hidden"><%= money(item.unit_price) %></p>
+
+              <div class="flex items-center gap-4 mt-3">
+                <div class="flex items-center border border-border rounded-pill" data-controller="quantity-stepper">
+                  <%= form_with url: cart_item_path(item), method: :patch, class: "contents" do %>
+                    <button type="button" data-action="quantity-stepper#decrement" aria-label="Decrease quantity"
+                      class="size-8 flex items-center justify-center text-ink hover:text-accent transition-colors">
+                      <%= icon :minus, css_class: "size-3.5" %>
+                    </button>
+                    <%= number_field_tag "quantity", item.quantity, min: 1, max: item.product_variant.stock_quantity,
+                          "aria-label": "Quantity for #{item.product.title}",
+                          data: { quantity_stepper_target: "input", action: "change->quantity-stepper#submit" },
+                          class: "w-10 text-center border-0 bg-transparent text-sm focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" %>
+                    <button type="button" data-action="quantity-stepper#increment" aria-label="Increase quantity"
+                      class="size-8 flex items-center justify-center text-ink hover:text-accent transition-colors">
+                      <%= icon :plus, css_class: "size-3.5" %>
+                    </button>
+                  <% end %>
+                </div>
+
+                <%= button_to cart_item_path(item), method: :delete,
+                      class: "text-muted hover:text-danger transition-colors", form_class: "contents",
+                      "aria-label": "Remove #{item.product.title} from cart" do %>
+                  <%= icon :trash, css_class: "size-4" %>
+                <% end %>
+              </div>
+            </div>
+
+            <div class="hidden sm:block text-right shrink-0 w-24">
+              <p class="text-ink font-medium"><%= money(item.line_total) %></p>
+              <% if item.quantity > 1 %>
+                <p class="text-xs text-muted mt-0.5"><%= money(item.unit_price) %> each</p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="bg-surface border border-border rounded-card p-6 space-y-4 lg:sticky lg:top-24">
+        <h2 class="font-display font-semibold text-lg text-ink tracking-tight">Order Summary</h2>
+
+        <% remaining_for_free_shipping = CheckoutsController::FREE_SHIPPING_THRESHOLD - cart.subtotal %>
+        <% if remaining_for_free_shipping.positive? %>
+          <div class="bg-canvas border border-border rounded-card px-3 py-2.5 space-y-1.5">
+            <p class="text-xs text-ink">Add <span class="font-semibold text-accent-dark"><%= money(remaining_for_free_shipping) %></span> more for free shipping</p>
+            <div class="h-1.5 rounded-pill bg-border overflow-hidden">
+              <div class="h-full bg-accent rounded-pill transition-[width] duration-base ease-premium"
+                style="width: <%= (cart.subtotal / CheckoutsController::FREE_SHIPPING_THRESHOLD * 100).clamp(0, 100).round %>%"></div>
+            </div>
+          </div>
+        <% else %>
+          <p class="text-xs font-medium text-accent-dark flex items-center gap-1.5 bg-canvas border border-border rounded-card px-3 py-2.5">
+            <%= icon :truck, css_class: "size-3.5 shrink-0" %> You've unlocked free shipping!
+          </p>
+        <% end %>
+
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between text-ink">
+            <span>Subtotal</span>
+            <span class="font-medium"><%= money(cart.subtotal) %></span>
+          </div>
+          <% if (coupon = current_coupon) && coupon.usable?(subtotal: cart.subtotal) %>
+            <div class="flex justify-between text-accent-dark">
+              <span>Discount (<%= coupon.code %>)</span>
+              <span class="font-medium">-<%= money(coupon.discount_for(cart.subtotal)) %></span>
+            </div>
+          <% end %>
+          <p class="text-xs text-muted">Shipping and taxes calculated at checkout.</p>
+        </div>
+
+        <% if (coupon = current_coupon) && coupon.usable?(subtotal: cart.subtotal) %>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-muted">Coupon <span class="text-ink font-medium"><%= coupon.code %></span> applied</span>
+            <%= button_to "Remove", coupon_path, method: :delete, form_class: "inline",
+                  class: "text-xs text-muted hover:text-danger underline transition-colors" %>
+          </div>
+        <% else %>
+          <%= form_with url: coupon_path, method: :post, class: "flex gap-2" do %>
+            <%= text_field_tag :code, nil, placeholder: "Coupon code",
+                  class: "flex-1 min-w-0 rounded-pill border border-border px-3 py-2 text-sm bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+            <%= submit_tag "Apply", class: "text-sm rounded-pill border border-border px-4 py-2 hover:border-primary transition-colors cursor-pointer shrink-0" %>
+          <% end %>
+        <% end %>
+
+        <%= link_to "Checkout", new_checkout_path, data: { turbo_frame: "_top" },
+              class: "block text-center bg-primary text-canvas rounded-pill px-6 py-3.5 font-medium hover:bg-primary-dark transition-colors duration-fast ease-premium" %>
+        <%= link_to "Continue shopping", products_path, data: { turbo_frame: "_top" },
+              class: "block text-center text-sm text-muted hover:text-accent transition-colors" %>
+
+        <div class="border-t border-border pt-4 space-y-3 text-xs text-muted">
+          <div class="flex items-center gap-2">
+            <%= icon :truck, css_class: "size-4 text-accent shrink-0" %> Free shipping over Rs. 5,000
+          </div>
+          <div class="flex items-center gap-2">
+            <%= icon :lock, css_class: "size-4 text-accent shrink-0" %> Secure checkout via EasyPaisa, JazzCash, or COD
+          </div>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <div class="text-center py-20">
+      <%= icon :bag, css_class: "size-12 text-border mx-auto mb-5" %>
+      <p class="text-ink font-medium mb-1">Your cart is empty</p>
+      <p class="text-muted text-sm mb-6">Looks like you haven't added anything yet.</p>
+      <%= link_to "Shop All Bedding", products_path, data: { turbo_frame: "_top" },
+            class: "inline-flex items-center gap-2 bg-primary text-canvas rounded-pill px-6 py-3 font-medium hover:bg-primary-dark transition-colors duration-fast ease-premium" %>
+    </div>
+  <% end %>
+<% end %>

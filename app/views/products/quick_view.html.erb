@@ -1,0 +1,105 @@
+<%= turbo_frame_tag "quick_view_frame" do %>
+  <div class="grid sm:grid-cols-2 gap-0 sm:gap-8">
+    <div class="bg-surface relative" data-controller="gallery">
+      <div class="aspect-square sm:aspect-auto sm:h-full">
+        <% if @product.images.attached? %>
+          <%= image_tag @product.images.first.variant(:thumb), alt: @product.title, data: { gallery_target: "main" }, class: "w-full h-full object-cover" %>
+        <% else %>
+          <%= product_placeholder_svg(@product) %>
+        <% end %>
+      </div>
+
+      <% if @product.images.count > 1 %>
+        <div class="absolute bottom-3 inset-x-3 flex items-center justify-center gap-2">
+          <% @product.images.each_with_index do |image, i| %>
+            <button type="button" data-action="click->gallery#show" data-gallery-target="thumb" data-full-src="<%= url_for(image.variant(:thumb)) %>"
+              class="size-11 rounded-card overflow-hidden border-2 border-canvas shadow-soft transition-all <%= "ring-2 ring-accent" if i.zero? %>">
+              <%= image_tag image.variant(:micro), alt: "#{@product.title} photo #{i + 1}", class: "w-full h-full object-cover" %>
+            </button>
+          <% end %>
+        </div>
+      <% end %>
+
+      <button type="button" data-action="quick-view#close" aria-label="Close quick view"
+        class="absolute top-4 right-4 sm:hidden size-9 rounded-full glass-dark flex items-center justify-center text-white">
+        <%= icon :close, css_class: "size-4" %>
+      </button>
+    </div>
+
+    <div class="p-6 sm:p-8 sm:pr-10" data-controller="variant-selector"
+         data-variant-selector-variants-value="<%= @variants.map { |v| { id: v.id, size: v.size, color: v.color, color_hex: v.color_hex, stock_quantity: v.stock_quantity, price: v.price } }.to_json %>">
+      <p class="text-xs text-muted uppercase tracking-wide mb-2"><%= @product.category.name %></p>
+      <h2 class="font-display italic font-semibold text-2xl sm:text-3xl text-ink tracking-tight mb-3"><%= @product.title %></h2>
+
+      <% if @product.reviews_count.positive? %>
+        <div class="flex items-center gap-1.5 mb-4">
+          <% 5.times do |i| %>
+            <%= icon (i < @product.avg_rating.round ? :star_filled : :star), css_class: "size-4 text-accent-2" %>
+          <% end %>
+          <span class="text-xs text-muted ml-1"><%= pluralize(@product.reviews_count, "review") %></span>
+        </div>
+      <% end %>
+
+      <p data-variant-selector-target="price" class="text-2xl font-bold text-primary mb-5"></p>
+
+      <% sizes = @variants.map(&:size).compact.uniq %>
+      <% if sizes.any? %>
+        <div class="mb-4">
+          <p class="text-sm font-medium text-ink mb-2">Size</p>
+          <div class="flex flex-wrap gap-2">
+            <% sizes.each do |size| %>
+              <button type="button" data-size="<%= size %>" data-action="click->variant-selector#chooseSize"
+                data-variant-selector-target="sizeButton"
+                class="border border-border rounded-card px-3 py-1.5 text-sm hover:border-accent transition-colors">
+                <%= size.titleize %>
+              </button>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <% colors = @variants.map { |v| [v.color, v.color_hex] }.uniq %>
+      <% if colors.any? %>
+        <div class="mb-6">
+          <p class="text-sm font-medium text-ink mb-2">Color</p>
+          <div class="flex flex-wrap gap-2">
+            <% colors.each do |color, hex| %>
+              <button type="button" data-color="<%= color %>" data-action="click->variant-selector#chooseColor"
+                data-variant-selector-target="colorButton" title="<%= color %>" aria-label="Color: <%= color %>"
+                class="h-8 w-8 rounded-full border-2 border-border hover:border-accent transition-colors"
+                style="background-color: <%= hex.presence || '#EEE' %>"></button>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <p data-variant-selector-target="stock" class="text-sm text-accent-dark mb-5"></p>
+
+      <div class="flex flex-col gap-3">
+        <%= form_with url: cart_items_path, method: :post do %>
+          <%= hidden_field_tag "product_variant_id", nil, data: { variant_selector_target: "variantId" } %>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center border border-border rounded-pill shrink-0" data-controller="quantity-picker">
+              <button type="button" data-action="quantity-picker#decrement" aria-label="Decrease quantity"
+                class="size-11 flex items-center justify-center text-ink hover:text-accent transition-colors">
+                <%= icon :minus, css_class: "size-3.5" %>
+              </button>
+              <%= number_field_tag "quantity", 1, min: 1, max: 10, "aria-label": "Quantity",
+                    data: { quantity_picker_target: "input" },
+                    class: "w-10 text-center border-0 bg-transparent text-sm focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" %>
+              <button type="button" data-action="quantity-picker#increment" aria-label="Increase quantity"
+                class="size-11 flex items-center justify-center text-ink hover:text-accent transition-colors">
+                <%= icon :plus, css_class: "size-3.5" %>
+              </button>
+            </div>
+            <%= submit_tag "Add to Cart",
+                  class: "flex-1 bg-primary text-white rounded-pill px-6 py-3.5 font-semibold uppercase tracking-wide hover:bg-primary-dark transition-colors cursor-pointer",
+                  data: { variant_selector_target: "submit" } %>
+          </div>
+        <% end %>
+        <%= link_to "View full details", product_path(@product),
+              class: "w-full text-center border border-border rounded-pill px-6 py-3 font-medium text-sm text-ink hover:border-accent hover:text-accent transition-colors" %>
+      </div>
+    </div>
+  </div>
+<% end %>

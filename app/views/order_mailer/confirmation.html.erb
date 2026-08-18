@@ -1,0 +1,28 @@
+<p>Thanks for your order, <%= @order.email_for_receipt %>!</p>
+
+<p>Order <strong><%= @order.order_number %></strong> is confirmed and will be on its way soon.</p>
+
+<table style="width: 100%; border-collapse: collapse;">
+  <% @order.order_items.each do |item| %>
+    <tr>
+      <td style="padding: 4px 0;"><%= item.product_title %> (<%= item.variant_description %>) &times; <%= item.quantity %></td>
+      <td style="padding: 4px 0; text-align: right;"><%= money(item.total) %></td>
+    </tr>
+  <% end %>
+  <% if @order.discount_amount.positive? %>
+    <tr>
+      <td style="padding: 4px 0;">Discount<%= " (#{@order.coupon_code})" if @order.coupon_code.present? %></td>
+      <td style="padding: 4px 0; text-align: right;">-<%= money(@order.discount_amount) %></td>
+    </tr>
+  <% end %>
+  <tr>
+    <td style="padding: 8px 0; font-weight: bold; border-top: 1px solid #ddd;">Total</td>
+    <td style="padding: 8px 0; font-weight: bold; text-align: right; border-top: 1px solid #ddd;"><%= money(@order.total_amount) %></td>
+  </tr>
+</table>
+
+<p>Shipping to:<br>
+<% @order.shipping_address.to_lines.each do |line| %>
+  <%= line %><br>
+<% end %>
+</p>

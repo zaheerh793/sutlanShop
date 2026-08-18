@@ -1,0 +1,107 @@
+<section class="relative border-b border-border overflow-hidden">
+  <div class="aspect-[21/9] md:aspect-[3/1] relative">
+    <% if @category.image.attached? %>
+      <%= image_tag @category.image, alt: @category.name, class: "w-full h-full object-cover" %>
+    <% else %>
+      <%= category_placeholder_svg(@category) %>
+    <% end %>
+    <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent"></div>
+  </div>
+  <div class="absolute inset-0 flex items-end">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-8 w-full">
+      <nav class="text-sm text-canvas/80 mb-2">
+        <%= link_to "Categories", categories_path, class: "hover:text-canvas" %> / <span class="text-canvas"><%= @category.name %></span>
+      </nav>
+      <h1 class="font-display font-semibold text-3xl md:text-4xl text-canvas tracking-tight"><%= @category.name %></h1>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+  <div class="grid md:grid-cols-[240px_1fr] gap-10">
+    <aside data-controller="disclosure" class="md:contents">
+      <button type="button" data-disclosure-target="trigger" data-action="disclosure#toggle" aria-expanded="false" aria-controls="category-filter-panel"
+        class="md:hidden w-full flex items-center justify-between gap-2 bg-surface shadow-soft rounded-card px-4 py-2.5 mb-4 text-sm font-medium text-ink">
+        Filters
+        <span data-disclosure-target="icon" class="transition-transform duration-fast ease-premium"><%= icon :chevron_down, css_class: "size-4" %></span>
+      </button>
+      <div id="category-filter-panel" data-disclosure-target="panel" class="hidden md:block">
+        <%= form_with url: category_path(@category), method: :get, class: "space-y-5" do %>
+          <div class="bg-surface shadow-soft rounded-card p-4">
+            <label class="block text-xs font-medium text-ink mb-2">Material</label>
+            <select name="material" onchange="this.form.requestSubmit()"
+              class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+              <option value="">All</option>
+              <% Product.where(category: @category).distinct.pluck(:material).compact.sort.each do |material| %>
+                <option value="<%= material %>" <%= "selected" if params[:material] == material %>><%= material %></option>
+              <% end %>
+            </select>
+          </div>
+
+          <div class="bg-surface shadow-soft rounded-card p-4">
+            <p class="text-xs font-medium text-ink mb-3">Color</p>
+            <div class="flex flex-wrap gap-2">
+              <% ProductVariant.active.joins(:product).merge(Product.where(category: @category)).distinct.pluck(:color, :color_hex).uniq(&:first).each do |color, hex| %>
+                <%= link_to category_path(@category, color: color),
+                      class: "size-7 rounded-pill ring-2 #{params[:color] == color ? 'ring-accent-2' : 'ring-canvas'} shadow-soft",
+                      style: "background-color: #{hex.presence || '#D4D4D4'}", title: color, "aria-label": color do %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="bg-surface shadow-soft rounded-card p-4 grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-ink mb-2">Min price</label>
+              <input type="number" name="min_price" value="<%= params[:min_price] %>"
+                class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-2">Max price</label>
+              <input type="number" name="max_price" value="<%= params[:max_price] %>"
+                class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+            </div>
+          </div>
+
+          <div class="bg-surface shadow-soft rounded-card p-4">
+            <label class="block text-xs font-medium text-ink mb-2">Minimum rating</label>
+            <select name="min_rating" onchange="this.form.requestSubmit()"
+              class="w-full rounded-card border border-border px-3 py-2 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+              <option value="">Any</option>
+              <% [4, 3, 2].each do |stars| %>
+                <option value="<%= stars %>" <%= "selected" if params[:min_rating].to_s == stars.to_s %>><%= stars %>+ stars</option>
+              <% end %>
+            </select>
+          </div>
+
+          <div class="bg-surface shadow-soft rounded-card p-4 flex items-center gap-2">
+            <input type="checkbox" name="in_stock" value="true" id="filter_in_stock" <%= "checked" if params[:in_stock].present? %>
+              class="accent-accent-2 size-4">
+            <label for="filter_in_stock" class="text-sm text-ink">In stock only</label>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <button type="submit"
+              class="gradient-navy text-white rounded-pill px-4 py-2.5 text-sm font-medium shadow-soft hover:shadow-lifted transition-all duration-fast ease-premium">
+              Apply filters
+            </button>
+            <%= link_to "Clear filters", category_path(@category), class: "text-center text-muted hover:text-accent text-sm transition-colors" %>
+          </div>
+        <% end %>
+      </div>
+    </aside>
+
+    <div>
+      <% if @products.any? %>
+        <p class="text-sm text-muted mb-6"><%= pluralize(@products.total_count, "product") %></p>
+        <%= render "shared/product_grid", products: @products %>
+      <% else %>
+        <div class="text-center py-20">
+          <%= icon :search, css_class: "size-10 text-border mx-auto mb-4" %>
+          <p class="text-muted">No products match these filters yet.</p>
+          <%= link_to "Clear filters", category_path(@category), class: "text-accent hover:text-accent-dark text-sm font-medium mt-2 inline-block" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

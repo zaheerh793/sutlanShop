@@ -1,0 +1,24 @@
+<%
+  compact = local_assigns.fetch(:compact, false)
+  saved_class = compact ? "flex items-center justify-center size-9 rounded-pill glass text-accent-2 shadow-soft hover:scale-105 transition-all duration-fast ease-premium" : "flex items-center gap-1.5 text-sm text-accent hover:text-accent-dark transition-colors"
+  unsaved_class = compact ? "flex items-center justify-center size-9 rounded-pill glass text-ink shadow-soft hover:text-accent hover:scale-105 transition-all duration-fast ease-premium" : "flex items-center gap-1.5 text-sm text-muted hover:text-accent transition-colors"
+%>
+<%= turbo_frame_tag "wishlist_button_#{product.id}" do %>
+  <% if user_signed_in? %>
+    <% if current_user.wishlists?(product) %>
+      <%= button_to product_wishlist_item_path(product), method: :delete,
+            class: saved_class, form_class: "contents", "aria-label": "Remove from wishlist" do %>
+        <%= icon :heart_filled, css_class: "size-4" %><%= " Saved" unless compact %>
+      <% end %>
+    <% else %>
+      <%= button_to product_wishlist_item_path(product), method: :post,
+            class: unsaved_class, form_class: "contents", "aria-label": "Save to wishlist" do %>
+        <%= icon :heart, css_class: "size-4" %><%= " Save" unless compact %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= link_to new_user_session_path(return_to: product_path(product)), data: { turbo_frame: "_top" }, class: unsaved_class, "aria-label": "Sign in to save" do %>
+      <%= icon :heart, css_class: "size-4" %><%= " Save" unless compact %>
+    <% end %>
+  <% end %>
+<% end %>

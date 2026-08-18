@@ -1,0 +1,22 @@
+<section id="faq" class="max-w-3xl mx-auto px-4 sm:px-6 py-20 md:py-28">
+  <p class="text-xs uppercase tracking-[0.2em] text-accent font-bold mb-3 text-center">Questions</p>
+  <h2 class="font-display italic font-semibold text-3xl md:text-4xl text-ink mb-10 md:mb-14 text-center tracking-tight">Frequently Asked Questions</h2>
+
+  <div class="flex flex-col divide-y divide-border border-t border-b border-border" data-controller="reveal" data-reveal-effect-value="fade-up">
+    <% @faqs.each_with_index do |faq, i| %>
+      <div data-controller="disclosure">
+        <button type="button" data-disclosure-target="trigger" data-action="disclosure#toggle"
+          aria-expanded="false" aria-controls="faq-panel-<%= i %>"
+          class="w-full flex items-center justify-between gap-4 py-6 text-left group">
+          <span class="font-semibold text-ink group-hover:text-accent transition-colors"><%= faq[:q] %></span>
+          <span data-disclosure-target="icon" class="shrink-0 size-8 rounded-full bg-surface flex items-center justify-center transition-transform duration-fast ease-premium">
+            <%= icon :chevron_down, css_class: "size-4 text-accent" %>
+          </span>
+        </button>
+        <div id="faq-panel-<%= i %>" data-disclosure-target="panel" class="hidden pb-6 text-sm text-muted leading-relaxed pr-8">
+          <%= faq[:a] %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

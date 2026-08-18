@@ -1,0 +1,43 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="font-display font-semibold text-2xl text-ink tracking-tight">Product Questions</h1>
+</div>
+
+<div class="flex gap-2 mb-4 text-sm">
+  <%= link_to "All", admin_product_questions_path, class: "px-3 py-1.5 rounded-pill transition-colors #{params[:status].blank? ? "bg-primary text-canvas" : "text-muted hover:bg-surface"}" %>
+  <%= link_to "Unanswered", admin_product_questions_path(status: "unanswered"), class: "px-3 py-1.5 rounded-pill transition-colors #{params[:status] == "unanswered" ? "bg-primary text-canvas" : "text-muted hover:bg-surface"}" %>
+  <%= link_to "Answered", admin_product_questions_path(status: "answered"), class: "px-3 py-1.5 rounded-pill transition-colors #{params[:status] == "answered" ? "bg-primary text-canvas" : "text-muted hover:bg-surface"}" %>
+</div>
+
+<div class="space-y-4">
+  <% @product_questions.each do |product_question| %>
+    <div class="bg-canvas border border-border rounded-card p-5">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <%= link_to product_question.product.title, edit_admin_product_path(product_question.product), class: "text-accent hover:text-accent-dark transition-colors font-medium" %>
+          <span class="text-muted text-sm"> &middot; <%= product_question.asker_email %> &middot; <%= product_question.created_at.strftime("%b %-d, %Y") %></span>
+        </div>
+        <%= render "shared/status_badge", status: product_question.answer.present? ? "answered" : "pending" %>
+      </div>
+      <p class="text-ink mb-3">"<%= product_question.question %>"</p>
+
+      <%= form_with url: admin_product_question_path(product_question), method: :patch, class: "space-y-2" do %>
+        <textarea name="answer" rows="2" placeholder="Write an answer…"
+          class="w-full rounded-card border border-border px-3 py-2 bg-surface text-sm"><%= product_question.answer %></textarea>
+        <div class="flex items-center gap-3">
+          <button type="submit" class="bg-primary text-canvas rounded-pill px-4 py-2 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer">
+            <%= product_question.answer.present? ? "Update Answer" : "Send Answer" %>
+          </button>
+          <%= button_to "Delete", admin_product_question_path(product_question), method: :delete,
+                form: { data: { turbo_confirm: "Delete this question?" } },
+                class: "text-danger hover:underline transition-colors text-sm", form_class: "inline" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @product_questions.none? %>
+    <p class="text-center text-muted py-8">No questions yet.</p>
+  <% end %>
+</div>
+
+<div class="mt-4"><%= paginate @product_questions %></div>

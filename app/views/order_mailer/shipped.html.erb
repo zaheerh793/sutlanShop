@@ -1,0 +1,13 @@
+<p>Good news, <%= @order.email_for_receipt %> — your order is on its way!</p>
+
+<p>Order <strong><%= @order.order_number %></strong> has shipped<%= " via #{@order.shipping_carrier}" if @order.shipping_carrier.present? %>.</p>
+
+<% if @order.tracking_number.present? %>
+  <p>Tracking number: <strong><%= @order.tracking_number %></strong></p>
+<% end %>
+
+<p>Shipping to:<br>
+<% @order.shipping_address.to_lines.each do |line| %>
+  <%= line %><br>
+<% end %>
+</p>

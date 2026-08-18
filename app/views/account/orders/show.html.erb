@@ -1,0 +1,27 @@
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16 grid md:grid-cols-[220px_1fr] gap-10">
+  <%= render "account/nav" %>
+
+  <div>
+    <%= link_to "← All Orders", account_orders_path, class: "text-sm text-muted hover:text-accent transition-colors mb-4 inline-block" %>
+    <div class="flex items-center gap-3 mb-1">
+      <h1 class="font-display italic font-semibold text-2xl text-ink tracking-tight">Order <%= @order.order_number %></h1>
+      <%= render "shared/status_badge", status: @order.status %>
+    </div>
+    <div class="flex items-center justify-between mb-8">
+      <p class="text-muted">Placed <%= @order.created_at.strftime("%B %-d, %Y") %></p>
+      <div class="flex items-center gap-4">
+        <%= link_to "Download Invoice", order_invoice_path(@order.order_number), target: "_blank", rel: "noopener",
+              class: "text-sm text-accent hover:underline transition-colors" %>
+        <% if @order.customer_cancellable? %>
+          <%= button_to "Cancel Order", cancel_account_order_path(@order), method: :patch,
+                form: { data: { turbo_confirm: "Cancel this order? This can't be undone." } },
+                class: "text-sm text-danger hover:underline transition-colors", form_class: "inline" %>
+        <% elsif @order.return_requestable? %>
+          <%= link_to "Request Return", new_account_order_return_request_path(@order), class: "text-sm text-accent hover:underline transition-colors" %>
+        <% end %>
+      </div>
+    </div>
+
+    <%= render "shared/order_details", order: @order %>
+  </div>
+</div>

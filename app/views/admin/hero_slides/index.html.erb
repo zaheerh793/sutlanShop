@@ -1,0 +1,55 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="font-display font-semibold text-2xl text-ink tracking-tight">Hero Slides</h1>
+  <%= link_to new_admin_hero_slide_path,
+        class: "inline-flex items-center gap-2 bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors" do %>
+    <%= icon :plus, css_class: "size-4" %> New Slide
+  <% end %>
+</div>
+
+<p class="text-sm text-muted mb-6">Slides appear on the homepage in position order. Only active slides are shown to shoppers.</p>
+
+<div class="bg-canvas border border-border rounded-card overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-surface text-muted text-left text-xs uppercase tracking-wide">
+      <tr>
+        <th class="px-4 py-2.5 font-medium">Image</th>
+        <th class="px-4 py-2.5 font-medium">Headline</th>
+        <th class="px-4 py-2.5 font-medium">CTA</th>
+        <th class="px-4 py-2.5 font-medium">Position</th>
+        <th class="px-4 py-2.5 font-medium">Status</th>
+        <th class="px-4 py-2.5"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @hero_slides.each do |slide| %>
+        <tr class="border-t border-border">
+          <td class="px-4 py-2.5">
+            <% if slide.image.attached? %>
+              <%= image_tag slide.image.variant(:micro), alt: slide.headline, class: "h-12 w-20 object-cover rounded-card border border-border" %>
+            <% else %>
+              <div class="h-12 w-20 rounded-card bg-surface border border-border"></div>
+            <% end %>
+          </td>
+          <td class="px-4 py-2.5 text-ink">
+            <p class="font-medium"><%= slide.headline %></p>
+            <p class="text-muted text-xs"><%= slide.eyebrow %></p>
+          </td>
+          <td class="px-4 py-2.5 text-muted">
+            <%= slide.cta_text %> &rarr; <span class="text-xs"><%= slide.cta_url %></span>
+          </td>
+          <td class="px-4 py-2.5 text-muted"><%= slide.position %></td>
+          <td class="px-4 py-2.5"><%= render "shared/status_badge", status: slide.active? ? "active" : "inactive" %></td>
+          <td class="px-4 py-2.5 text-right space-x-3">
+            <%= link_to "Edit", edit_admin_hero_slide_path(slide), class: "text-accent hover:text-accent-dark transition-colors" %>
+            <%= button_to "Delete", admin_hero_slide_path(slide), method: :delete,
+                  form: { data: { turbo_confirm: "Delete this slide?" } },
+                  class: "text-danger hover:underline transition-colors", form_class: "inline" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @hero_slides.none? %>
+    <p class="text-center text-muted text-sm py-10">No hero slides yet — the homepage will show a default slide until you add one.</p>
+  <% end %>
+</div>

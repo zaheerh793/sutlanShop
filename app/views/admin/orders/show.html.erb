@@ -1,0 +1,102 @@
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="font-display font-semibold text-2xl text-ink tracking-tight"><%= @order.order_number %></h1>
+    <p class="text-muted text-sm"><%= @order.created_at.strftime("%B %-d, %Y at %-I:%M %p") %></p>
+  </div>
+  <%= link_to "← All orders", admin_orders_path, class: "text-sm text-accent hover:text-accent-dark transition-colors" %>
+</div>
+
+<div class="grid md:grid-cols-3 gap-6">
+  <div class="md:col-span-2 space-y-6">
+    <div class="bg-canvas border border-border rounded-card overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-surface text-muted text-left">
+          <tr>
+            <th class="px-4 py-2 font-medium">Item</th>
+            <th class="px-4 py-2 font-medium">Qty</th>
+            <th class="px-4 py-2 font-medium text-right">Unit</th>
+            <th class="px-4 py-2 font-medium text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @order_items.each do |item| %>
+            <tr class="border-t border-border">
+              <td class="px-4 py-2">
+                <p class="text-ink"><%= item.product_title %></p>
+                <p class="text-muted text-xs"><%= item.variant_description %> · <%= item.sku %></p>
+              </td>
+              <td class="px-4 py-2"><%= item.quantity %></td>
+              <td class="px-4 py-2 text-right"><%= money(item.unit_price) %></td>
+              <td class="px-4 py-2 text-right"><%= money(item.total) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot>
+          <tr class="border-t border-border">
+            <td colspan="3" class="px-4 py-2 text-muted text-right">Subtotal</td>
+            <td class="px-4 py-2 text-right"><%= money(@order.subtotal) %></td>
+          </tr>
+          <tr>
+            <td colspan="3" class="px-4 py-2 text-muted text-right">Shipping</td>
+            <td class="px-4 py-2 text-right"><%= money(@order.shipping_amount) %></td>
+          </tr>
+          <% if @order.discount_amount.positive? %>
+            <tr>
+              <td colspan="3" class="px-4 py-2 text-muted text-right">Discount</td>
+              <td class="px-4 py-2 text-right">-<%= money(@order.discount_amount) %></td>
+            </tr>
+          <% end %>
+          <tr class="border-t border-border">
+            <td colspan="3" class="px-4 py-2 font-medium text-ink text-right">Total</td>
+            <td class="px-4 py-2 font-medium text-ink text-right"><%= money(@order.total_amount) %></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="bg-canvas border border-border rounded-card p-4">
+        <h2 class="text-sm font-medium text-ink mb-2">Shipping address</h2>
+        <p class="text-sm text-muted"><% @order.shipping_address.to_lines.each do |line| %><%= line %><br><% end %></p>
+      </div>
+      <div class="bg-canvas border border-border rounded-card p-4">
+        <h2 class="text-sm font-medium text-ink mb-2">Billing address</h2>
+        <% if @order.billing_address %>
+          <p class="text-sm text-muted"><% @order.billing_address.to_lines.each do |line| %><%= line %><br><% end %></p>
+        <% else %>
+          <p class="text-sm text-muted">Same as shipping.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="bg-canvas border border-border rounded-card p-4 space-y-2 text-sm">
+      <div class="flex justify-between"><span class="text-muted">Customer</span><span class="text-ink"><%= @order.user&.email || @order.guest_email %></span></div>
+      <div class="flex justify-between"><span class="text-muted">Payment method</span><span class="text-ink"><%= payment_method_label(@order) %></span></div>
+      <div class="flex justify-between items-center"><span class="text-muted">Payment status</span><%= render "shared/status_badge", status: @order.payment_status %></div>
+      <div class="flex justify-between items-center"><span class="text-muted">Order status</span><%= render "shared/status_badge", status: @order.status %></div>
+      <% if @order.tracking_number.present? %>
+        <div class="flex justify-between"><span class="text-muted">Tracking</span><span class="text-ink"><%= @order.tracking_number %> (<%= @order.shipping_carrier %>)</span></div>
+      <% end %>
+    </div>
+
+    <div class="bg-canvas border border-border rounded-card p-4">
+      <h2 class="text-sm font-medium text-ink mb-3">Update status</h2>
+      <%= form_with url: admin_order_path(@order), method: :patch, class: "space-y-3" do %>
+        <select name="status" class="w-full rounded-card border border-border px-3 py-2 bg-surface text-sm">
+          <option value="processing" <%= "selected" if @order.processing? %>>Processing</option>
+          <option value="shipped" <%= "selected" if @order.shipped? %>>Shipped</option>
+          <option value="delivered" <%= "selected" if @order.delivered? %>>Delivered</option>
+          <option value="cancelled" <%= "selected" if @order.cancelled? %>>Cancelled</option>
+          <option value="refunded" <%= "selected" if @order.refunded? %>>Refunded</option>
+        </select>
+        <input type="text" name="tracking_number" value="<%= @order.tracking_number %>" placeholder="Tracking number"
+          class="w-full rounded-card border border-border px-3 py-2 bg-surface text-sm">
+        <input type="text" name="shipping_carrier" value="<%= @order.shipping_carrier %>" placeholder="Carrier (e.g. TCS, Leopards)"
+          class="w-full rounded-card border border-border px-3 py-2 bg-surface text-sm">
+        <%= submit_tag "Update Order", class: "w-full bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+      <% end %>
+    </div>
+  </div>
+</div>

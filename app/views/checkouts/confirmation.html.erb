@@ -1,0 +1,67 @@
+<div class="max-w-2xl mx-auto px-6 py-16 md:py-20 text-center">
+  <%= render "shared/checkout_steps", current: 3 %>
+
+  <% if @order.cash_on_delivery? %>
+    <div class="size-16 mx-auto mb-6 rounded-pill bg-accent-2/15 flex items-center justify-center">
+      <%= icon :check, css_class: "size-7 text-accent-2" %>
+    </div>
+    <p class="font-display font-semibold text-3xl text-ink tracking-tight mb-3">Order placed!</p>
+    <p class="text-muted mb-8">
+      Pay <span class="text-ink font-medium"><%= money(@order.total_amount) %></span> in cash when your order arrives.
+      A confirmation has been sent to <%= @order.email_for_receipt %>.
+    </p>
+  <% elsif @order.payment_paid? %>
+    <div class="size-16 mx-auto mb-6 rounded-pill bg-accent-2/15 flex items-center justify-center">
+      <%= icon :check, css_class: "size-7 text-accent-2" %>
+    </div>
+    <p class="font-display font-semibold text-3xl text-ink tracking-tight mb-3">Thank you for your order!</p>
+    <p class="text-muted mb-8">A confirmation has been sent to <%= @order.email_for_receipt %>.</p>
+  <% elsif @order.payment_failed? %>
+    <div class="size-16 mx-auto mb-6 rounded-pill bg-danger/15 flex items-center justify-center">
+      <%= icon :close, css_class: "size-7 text-danger" %>
+    </div>
+    <p class="font-display font-semibold text-3xl text-ink tracking-tight mb-3">Payment failed</p>
+    <p class="text-muted mb-8">Your payment could not be completed. Please try again or contact support.</p>
+  <% else %>
+    <div class="size-16 mx-auto mb-6 rounded-pill border-2 border-border border-t-accent animate-spin"></div>
+    <p class="font-display font-semibold text-3xl text-ink tracking-tight mb-3">Payment pending</p>
+    <p class="text-muted mb-8">We're waiting for confirmation from <%= @order.jazzcash? ? "JazzCash" : "EasyPaisa" %> — this page will update shortly.</p>
+  <% end %>
+
+  <div class="bg-surface border border-border rounded-card p-6 text-left space-y-3">
+    <div class="flex justify-between text-sm text-muted">
+      <span>Order number</span>
+      <span class="text-ink font-medium"><%= @order.order_number %></span>
+    </div>
+    <div class="flex justify-between text-sm text-muted">
+      <span>Payment method</span>
+      <span class="text-ink font-medium"><%= payment_method_label(@order) %></span>
+    </div>
+    <% @order.order_items.each do |item| %>
+      <div class="flex justify-between text-sm">
+        <span class="text-ink"><%= item.product_title %> <span class="text-muted">× <%= item.quantity %></span></span>
+        <span class="text-ink"><%= money(item.total) %></span>
+      </div>
+    <% end %>
+    <% if @order.discount_amount.positive? %>
+      <div class="flex justify-between text-sm text-accent-dark">
+        <span>Discount<%= " (#{@order.coupon_code})" if @order.coupon_code.present? %></span>
+        <span>-<%= money(@order.discount_amount) %></span>
+      </div>
+    <% end %>
+    <div class="flex justify-between text-ink font-medium text-lg pt-3 border-t border-border">
+      <span>Total</span>
+      <span><%= money(@order.total_amount) %></span>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-center gap-4 mt-8 flex-wrap">
+    <%= link_to "Continue Shopping", products_path,
+          class: "inline-flex items-center gap-2 bg-primary text-canvas rounded-pill px-6 py-3 font-medium hover:bg-primary-dark transition-colors duration-fast ease-premium" %>
+    <%= link_to "Download Invoice", order_invoice_path(@order.order_number), target: "_blank", rel: "noopener",
+          class: "text-sm text-muted hover:text-accent transition-colors font-medium" %>
+    <% if user_signed_in? %>
+      <%= link_to "Track Order", account_order_path(@order), class: "text-sm text-muted hover:text-accent transition-colors font-medium" %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<%# locals: (current:) %>
+<% steps = ["Cart", "Shipping & Payment", "Confirmation"] %>
+<div class="flex items-center justify-center gap-1.5 sm:gap-3 mb-10 md:mb-12">
+  <% steps.each_with_index do |label, i| %>
+    <% step_num = i + 1 %>
+    <div class="flex items-center gap-1.5 sm:gap-3">
+      <div class="flex items-center gap-2">
+        <span class="size-6 sm:size-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 transition-colors
+          <%= step_num < current ? "bg-primary text-canvas" : step_num == current ? "bg-primary text-canvas ring-4 ring-primary/15" : "bg-surface border border-border text-muted" %>">
+          <% if step_num < current %>
+            <%= icon :check, css_class: "size-3.5" %>
+          <% else %>
+            <%= step_num %>
+          <% end %>
+        </span>
+        <span class="text-xs sm:text-sm font-medium hidden sm:inline <%= step_num <= current ? "text-ink" : "text-muted" %>"><%= label %></span>
+      </div>
+      <% if step_num < steps.size %>
+        <div class="w-6 sm:w-12 h-px shrink-0 <%= step_num < current ? "bg-primary" : "bg-border" %>"></div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

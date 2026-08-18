@@ -1,0 +1,214 @@
+<%
+  input_class = "w-full rounded-card border border-border px-3 py-2.5 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow"
+  label_class = "block text-sm font-medium text-ink mb-1.5"
+%>
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+  <nav class="flex items-center gap-2 text-sm text-muted mb-6">
+    <%= link_to "Cart", cart_path, class: "hover:text-accent transition-colors" %>
+    <%= icon :chevron_right, css_class: "size-3.5" %>
+    <span class="text-ink font-medium">Checkout</span>
+  </nav>
+
+  <%= render "shared/checkout_steps", current: 2 %>
+
+  <div class="grid lg:grid-cols-[1fr_380px] gap-12">
+    <%= form_with model: @address, url: checkout_path, data: { turbo: false }, class: "space-y-8" do |f| %>
+      <% if @address.errors.any? %>
+        <div class="bg-danger/10 border border-danger text-danger rounded-card px-4 py-3 text-sm">
+          <%= @address.errors.full_messages.to_sentence %>
+        </div>
+      <% end %>
+
+      <% unless user_signed_in? %>
+        <div>
+          <h2 class="font-display font-semibold text-lg text-ink tracking-tight mb-4 flex items-center gap-2">
+            <%= icon :user, css_class: "size-5 text-accent" %> Contact
+          </h2>
+          <div>
+            <label for="guest_email" class="<%= label_class %>">Email</label>
+            <input type="email" name="guest_email" id="guest_email" value="<%= params[:guest_email] %>" required
+              placeholder="you@example.com" class="<%= input_class %>">
+          </div>
+        </div>
+      <% end %>
+
+      <div data-controller="address-picker">
+        <h2 class="font-display font-semibold text-lg text-ink tracking-tight mb-4 flex items-center gap-2">
+          <%= icon :map_pin, css_class: "size-5 text-accent" %> Shipping Address
+        </h2>
+
+        <% if @addresses.any? %>
+          <div class="space-y-3 mb-4">
+            <% @addresses.each do |addr| %>
+              <label class="flex items-start gap-3 border border-border rounded-card px-4 py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:ring-1 has-[:checked]:ring-accent transition-colors">
+                <input type="radio" name="address_id" value="<%= addr.id %>" <%= "checked" if @selected_address_id == addr.id %>
+                  data-address-picker-target="radio" data-action="address-picker#sync" class="accent-accent size-4 mt-0.5">
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-ink"><%= addr.full_name %><%= " · Default" if addr.default? %></p>
+                  <p class="text-xs text-muted"><%= addr.to_lines.join(", ") %></p>
+                </div>
+              </label>
+            <% end %>
+            <label class="flex items-center gap-3 border border-border rounded-card px-4 py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:ring-1 has-[:checked]:ring-accent transition-colors">
+              <input type="radio" name="address_id" value="new" <%= "checked" if @selected_address_id.nil? %>
+                data-address-picker-target="radio" data-action="address-picker#sync" class="accent-accent size-4">
+              <span class="text-sm font-medium text-ink"><%= icon :plus, css_class: "size-3.5 inline -mt-0.5" %> Use a new address</span>
+            </label>
+          </div>
+        <% end %>
+
+        <div data-address-picker-target="form" class="space-y-4">
+          <div>
+            <%= f.label :full_name, "Full name", class: label_class %>
+            <%= f.text_field :full_name, required: true, class: input_class %>
+          </div>
+
+          <div>
+            <%= f.label :phone, class: label_class %>
+            <%= f.text_field :phone, required: true, class: input_class %>
+          </div>
+
+          <div>
+            <%= f.label :line1, "Address", class: label_class %>
+            <%= f.text_field :line1, required: true, class: input_class %>
+          </div>
+
+          <div>
+            <%= f.label :line2, "Apartment, suite, etc. (optional)", class: label_class %>
+            <%= f.text_field :line2, class: input_class %>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <%= f.label :city, class: label_class %>
+              <%= f.text_field :city, required: true, class: input_class %>
+            </div>
+            <div>
+              <%= f.label :state, "State / Province", class: label_class %>
+              <%= f.text_field :state, class: input_class %>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <%= f.label :postal_code, "Postal code", class: label_class %>
+              <%= f.text_field :postal_code, required: true, class: input_class %>
+            </div>
+            <div>
+              <%= f.label :country, class: label_class %>
+              <%= f.text_field :country, required: true, class: input_class %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-controller="payment-method">
+        <h2 class="font-display font-semibold text-lg text-ink tracking-tight mb-4 flex items-center gap-2">
+          <%= icon :lock, css_class: "size-5 text-accent" %> Payment
+        </h2>
+
+        <div class="space-y-3 mb-4">
+          <label class="flex items-center gap-3 border border-border rounded-card px-4 py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:ring-1 has-[:checked]:ring-accent transition-colors">
+            <input type="radio" name="payment_method" value="easypaisa" checked
+              data-payment-method-target="radio" data-action="payment-method#sync"
+              data-payment-method-label="Continue to Payment"
+              data-payment-method-note="You'll be redirected to EasyPaisa's secure hosted checkout to complete payment — we never see or store your card details."
+              class="accent-accent size-4">
+            <%= icon :lock, css_class: "size-5 text-muted shrink-0" %>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-ink">Pay online via EasyPaisa</p>
+              <p class="text-xs text-muted">Secure hosted checkout — card, wallet, or bank transfer.</p>
+            </div>
+          </label>
+
+          <label class="flex items-center gap-3 border border-border rounded-card px-4 py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:ring-1 has-[:checked]:ring-accent transition-colors">
+            <input type="radio" name="payment_method" value="jazzcash"
+              data-payment-method-target="radio" data-action="payment-method#sync"
+              data-payment-method-label="Continue to Payment"
+              data-payment-method-note="You'll be redirected to JazzCash's secure hosted checkout to complete payment — we never see or store your card details."
+              class="accent-accent size-4">
+            <%= icon :lock, css_class: "size-5 text-muted shrink-0" %>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-ink">Pay online via JazzCash</p>
+              <p class="text-xs text-muted">Secure hosted checkout — mobile wallet, card, or bank transfer.</p>
+            </div>
+          </label>
+
+          <label class="flex items-center gap-3 border border-border rounded-card px-4 py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:ring-1 has-[:checked]:ring-accent transition-colors">
+            <input type="radio" name="payment_method" value="cash_on_delivery"
+              data-payment-method-target="radio" data-action="payment-method#sync"
+              data-payment-method-label="Place Order"
+              data-payment-method-note="Pay in cash when your order is delivered to your door."
+              class="accent-accent size-4">
+            <%= icon :cash, css_class: "size-5 text-muted shrink-0" %>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-ink">Cash on Delivery</p>
+              <p class="text-xs text-muted">Pay in cash when your order arrives.</p>
+            </div>
+          </label>
+        </div>
+
+        <p data-payment-method-target="note" class="text-sm text-muted mb-4">
+          You'll be redirected to EasyPaisa's secure hosted checkout to complete payment — we never see or store your card details.
+        </p>
+
+        <%= f.submit "Continue to Payment", data: { payment_method_target: "submit" },
+              class: "w-full bg-primary text-canvas rounded-pill px-6 py-3.5 font-medium hover:bg-primary-dark transition-colors duration-fast ease-premium cursor-pointer" %>
+      </div>
+    <% end %>
+
+    <div class="bg-surface border border-border rounded-card p-6 h-fit lg:sticky lg:top-24 space-y-4">
+      <h2 class="font-display font-semibold text-lg text-ink tracking-tight">Order Summary</h2>
+
+      <div class="space-y-3 max-h-72 overflow-y-auto pr-1">
+        <% current_cart.cart_items.includes(product_variant: :product).each do |item| %>
+          <div class="flex items-center gap-3">
+            <div class="h-14 w-14 rounded-card bg-canvas border border-border overflow-hidden shrink-0">
+              <% if item.product.images.attached? %>
+                <%= image_tag item.product.images.first.variant(:micro), alt: item.product.title, class: "w-full h-full object-cover" %>
+              <% else %>
+                <%= product_placeholder_svg(item.product) %>
+              <% end %>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-ink font-medium truncate"><%= item.product.title %></p>
+              <p class="text-xs text-muted"><%= item.product_variant.label %> &middot; Qty <%= item.quantity %></p>
+            </div>
+            <p class="text-sm text-ink font-medium shrink-0"><%= money(item.line_total) %></p>
+          </div>
+        <% end %>
+      </div>
+
+      <%
+        subtotal = current_cart.subtotal
+        shipping = subtotal >= CheckoutsController::FREE_SHIPPING_THRESHOLD ? 0 : CheckoutsController::FLAT_SHIPPING_RATE
+        applied_coupon = current_coupon&.usable?(subtotal: subtotal) ? current_coupon : nil
+        discount = applied_coupon&.discount_for(subtotal) || 0
+      %>
+      <div class="border-t border-border pt-3 space-y-2 text-sm">
+        <div class="flex justify-between text-muted">
+          <span>Subtotal</span>
+          <span><%= money(subtotal) %></span>
+        </div>
+        <div class="flex justify-between text-muted">
+          <span>Shipping</span>
+          <span><%= shipping.zero? ? "Free" : money(shipping) %></span>
+        </div>
+        <% if applied_coupon %>
+          <div class="flex justify-between text-accent-dark">
+            <span>Discount (<%= applied_coupon.code %>)</span>
+            <span>-<%= money(discount) %></span>
+          </div>
+        <% end %>
+        <div class="flex justify-between text-ink font-medium text-lg pt-2 border-t border-border">
+          <span>Total</span>
+          <span><%= money(subtotal + shipping - discount) %></span>
+        </div>
+      </div>
+
+      <div class="border-t border-border pt-4 flex items-center gap-2 text-xs text-muted">
+        <%= icon :shield, css_class: "size-4 text-accent shrink-0" %> 30-day easy returns on every order
+      </div>
+    </div>
+  </div>
+</div>

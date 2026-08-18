@@ -1,0 +1,151 @@
+<h1 class="font-display font-semibold text-2xl text-ink tracking-tight mb-1">Dashboard</h1>
+<p class="text-muted mb-8">Welcome back, <%= current_user.full_name %>.</p>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+  <div class="bg-canvas border border-border rounded-card p-4">
+    <div class="flex items-center gap-2 mb-1.5">
+      <%= icon :bag, css_class: "size-4 text-accent" %>
+      <p class="text-xs text-muted uppercase tracking-wide">Total Revenue</p>
+    </div>
+    <p class="text-xl font-semibold text-ink"><%= money(@total_revenue) %></p>
+    <p class="text-xs text-muted mt-0.5">Paid + Cash on Delivery</p>
+  </div>
+  <div class="bg-canvas border border-border rounded-card p-4">
+    <div class="flex items-center gap-2 mb-1.5">
+      <%= icon :cash, css_class: "size-4 text-accent" %>
+      <p class="text-xs text-muted uppercase tracking-wide">COD Outstanding</p>
+    </div>
+    <p class="text-xl font-semibold text-ink"><%= money(@cod_outstanding) %></p>
+    <p class="text-xs text-muted mt-0.5">To collect on delivery</p>
+  </div>
+  <div class="bg-canvas border border-border rounded-card p-4">
+    <div class="flex items-center gap-2 mb-1.5">
+      <%= icon :user, css_class: "size-4 text-accent" %>
+      <p class="text-xs text-muted uppercase tracking-wide">Customers</p>
+    </div>
+    <p class="text-xl font-semibold text-ink"><%= @customers_count %></p>
+    <p class="text-xs text-muted mt-0.5"><%= @order_counts["pending"].to_i %> pending orders</p>
+  </div>
+  <div class="bg-canvas border border-border rounded-card p-4">
+    <div class="flex items-center gap-2 mb-1.5">
+      <%= icon :star, css_class: "size-4 text-accent" %>
+      <p class="text-xs text-muted uppercase tracking-wide">Reviews to Approve</p>
+    </div>
+    <p class="text-xl font-semibold text-ink"><%= @pending_reviews_count %></p>
+    <%= link_to "Review queue", admin_reviews_path(approved: "false"), class: "text-xs text-accent hover:text-accent-dark transition-colors" %>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6 mb-8">
+  <div class="bg-canvas border border-border rounded-card p-5">
+    <div class="flex items-baseline justify-between mb-4">
+      <h2 class="font-display font-semibold text-lg text-ink tracking-tight">Revenue, last 30 days</h2>
+      <span class="text-sm text-muted"><%= money(@revenue_series.sum { |p| p[:value] }) %></span>
+    </div>
+    <%= render "area_chart", series: @revenue_series, width: 560, height: 160, value_format: :money, title: "Daily revenue, last 30 days" %>
+  </div>
+
+  <div class="bg-canvas border border-border rounded-card p-5">
+    <div class="flex items-baseline justify-between mb-4">
+      <h2 class="font-display font-semibold text-lg text-ink tracking-tight">Orders, last 30 days</h2>
+      <span class="text-sm text-muted"><%= pluralize(@orders_series.sum { |p| p[:value] }, "order") %></span>
+    </div>
+    <%= render "bar_chart", series: @orders_series, width: 560, height: 160, value_format: :number, title: "Daily order count, last 30 days" %>
+  </div>
+</div>
+
+<div class="grid md:grid-cols-3 gap-4 mb-8">
+  <% Order.statuses.each_key do |status| %>
+    <div class="bg-canvas border border-border rounded-card px-4 py-3 flex items-center justify-between">
+      <span class="text-sm text-muted"><%= status.titleize %></span>
+      <span class="font-medium text-ink"><%= @order_counts[status].to_i %></span>
+    </div>
+  <% end %>
+</div>
+
+<div class="mb-8">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-display font-semibold text-lg text-ink tracking-tight">Recent Orders</h2>
+    <%= link_to "View all", admin_orders_path, class: "text-sm text-accent hover:text-accent-dark transition-colors" %>
+  </div>
+  <div class="bg-canvas border border-border rounded-card overflow-hidden overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-surface text-muted text-left text-xs uppercase tracking-wide">
+        <tr>
+          <th class="px-4 py-2.5 font-medium">Order</th>
+          <th class="px-4 py-2.5 font-medium">Customer</th>
+          <th class="px-4 py-2.5 font-medium">Payment</th>
+          <th class="px-4 py-2.5 font-medium">Status</th>
+          <th class="px-4 py-2.5 font-medium text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @recent_orders.each do |order| %>
+          <tr class="border-t border-border">
+            <td class="px-4 py-2.5"><%= link_to order.order_number, admin_order_path(order), class: "text-accent hover:text-accent-dark transition-colors font-medium" %></td>
+            <td class="px-4 py-2.5 text-muted"><%= order.user&.email || order.guest_email %></td>
+            <td class="px-4 py-2.5 text-muted"><%= order.cash_on_delivery? ? "COD" : order.jazzcash? ? "JazzCash" : "EasyPaisa" %></td>
+            <td class="px-4 py-2.5"><%= render "shared/status_badge", status: order.status %></td>
+            <td class="px-4 py-2.5 text-right text-ink"><%= money(order.total_amount) %></td>
+          </tr>
+        <% end %>
+        <% if @recent_orders.none? %>
+          <tr><td colspan="5" class="px-4 py-6 text-center text-muted">No orders yet.</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <div>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-display font-semibold text-lg text-ink tracking-tight">Top Products</h2>
+      <%= link_to "Manage products", admin_products_path, class: "text-sm text-accent hover:text-accent-dark transition-colors" %>
+    </div>
+    <div class="bg-canvas border border-border rounded-card p-4 space-y-3">
+      <% if @top_products.any? %>
+        <% max_total = @top_products.first[:total].to_f %>
+        <% @top_products.each do |row| %>
+          <div>
+            <div class="flex items-center justify-between text-sm mb-1">
+              <span class="text-ink truncate pr-2"><%= row[:title] %></span>
+              <span class="text-muted shrink-0"><%= money(row[:total]) %></span>
+            </div>
+            <div class="h-1.5 rounded-pill bg-surface overflow-hidden">
+              <div class="h-full bg-accent rounded-pill" style="width: <%= max_total.positive? ? (row[:total] / max_total * 100).round(1) : 0 %>%"></div>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="text-muted text-sm">No sales yet.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-display font-semibold text-lg text-ink tracking-tight">Low Stock</h2>
+      <%= link_to "Manage products", admin_products_path, class: "text-sm text-accent hover:text-accent-dark transition-colors" %>
+    </div>
+    <div class="bg-canvas border border-border rounded-card overflow-hidden">
+      <table class="w-full text-sm">
+        <tbody>
+          <% @low_stock_variants.each do |variant| %>
+            <tr class="border-t border-border first:border-t-0">
+              <td class="px-4 py-2.5"><%= link_to variant.product.title, edit_admin_product_path(variant.product), class: "text-accent hover:text-accent-dark transition-colors" %></td>
+              <td class="px-4 py-2.5 text-muted"><%= variant.label %></td>
+              <td class="px-4 py-2.5 text-right text-danger font-medium"><%= variant.stock_quantity %> left</td>
+            </tr>
+          <% end %>
+          <% if @low_stock_variants.none? %>
+            <tr><td class="px-4 py-3 text-muted">Nothing running low.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% if @out_of_stock_count.positive? %>
+        <p class="px-4 py-2 text-xs text-danger border-t border-border"><%= pluralize(@out_of_stock_count, "variant") %> completely out of stock.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,61 @@
+<div class="fixed inset-0 z-50 pointer-events-none group-[.is-open]:pointer-events-auto" role="dialog" aria-modal="true" aria-label="Site menu">
+  <div data-mobile-menu-target="backdrop" data-action="click->mobile-menu#close"
+    class="absolute inset-0 bg-ink/20 opacity-0 transition-opacity duration-base ease-premium group-[.is-open]:opacity-100"></div>
+
+  <div data-mobile-menu-target="panel"
+    class="absolute inset-0 bg-canvas opacity-0 scale-[1.03] pointer-events-none transition-all duration-base ease-premium group-[.is-open]:opacity-100 group-[.is-open]:scale-100 group-[.is-open]:pointer-events-auto flex flex-col overflow-y-auto">
+
+    <div class="absolute -top-24 -right-16 size-72 rounded-full bg-accent/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+    <div class="flex items-center justify-between px-5 h-16 border-b border-border shrink-0 relative z-10">
+      <span class="font-display italic font-semibold text-xl text-ink tracking-tight">Linen &amp; Clay</span>
+      <button type="button" data-action="mobile-menu#close" class="p-2 -mr-2 text-ink" aria-label="Close menu">
+        <%= icon :close, css_class: "size-6" %>
+      </button>
+    </div>
+
+    <%= form_with url: products_path, method: :get, class: "px-5 pt-6 relative z-10" do %>
+      <div class="relative">
+        <%= icon :search, css_class: "size-4 absolute left-4 top-1/2 -translate-y-1/2 text-muted" %>
+        <input type="search" name="q" placeholder="Search bedding…" aria-label="Search bedding"
+          class="w-full rounded-pill border border-border pl-11 pr-4 py-3 bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+      </div>
+    <% end %>
+
+    <nav class="flex-1 px-5 py-8 flex flex-col gap-1 relative z-10">
+      <%= link_to "Shop All", products_path, class: "font-display italic text-3xl text-ink py-1.5 hover:text-accent transition-colors" %>
+      <%= link_to "Sale", products_path(sale: true), class: "font-display italic text-3xl text-accent-2 py-1.5 hover:opacity-75 transition-opacity" %>
+
+      <p class="pt-7 pb-2 text-xs uppercase tracking-widest text-muted">Categories</p>
+      <% nav_categories.each do |category| %>
+        <%= link_to category.name, category_path(category), class: "text-sm uppercase tracking-wide text-ink py-2 hover:text-accent transition-colors" %>
+      <% end %>
+    </nav>
+
+    <div class="border-t border-border px-5 py-5 flex items-center justify-between shrink-0 relative z-10 text-sm text-ink">
+      <%= link_to wishlist_path, class: "flex items-center gap-2 hover:text-accent transition-colors" do %>
+        <%= icon :heart, css_class: "size-4" %> Wishlist
+      <% end %>
+      <% if user_signed_in? %>
+        <%= link_to account_root_path, class: "flex items-center gap-2 hover:text-accent transition-colors" do %>
+          <%= icon :user, css_class: "size-4" %> Account
+        <% end %>
+      <% else %>
+        <%= link_to new_user_session_path, class: "flex items-center gap-2 hover:text-accent transition-colors" do %>
+          <%= icon :user, css_class: "size-4" %> Sign in
+        <% end %>
+      <% end %>
+      <button type="button" data-controller="theme-toggle" data-action="theme-toggle#toggle"
+        class="flex items-center gap-2 hover:text-accent transition-colors" aria-label="Toggle dark mode">
+        <span data-theme-toggle-target="sunIcon"><%= icon :sun, css_class: "size-4" %></span>
+        <span data-theme-toggle-target="moonIcon" class="hidden"><%= icon :moon, css_class: "size-4" %></span>
+      </button>
+    </div>
+    <% if user_signed_in? %>
+      <div class="px-5 pb-6 relative z-10">
+        <%= button_to "Sign out", destroy_user_session_path, method: :delete,
+              class: "w-full text-center text-sm text-muted hover:text-ink py-2 transition-colors" %>
+      </div>
+    <% end %>
+  </div>
+</div>

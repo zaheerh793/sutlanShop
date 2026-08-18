@@ -1,0 +1,33 @@
+<div class="max-w-lg mx-auto px-6 py-16 md:py-20">
+  <h1 class="font-display font-semibold text-2xl text-ink tracking-tight mb-2">Request a Product</h1>
+  <p class="text-muted text-sm mb-8">Can't find what you're looking for? Tell us what you'd like us to carry and we'll email you if we add it.</p>
+
+  <%= form_with model: @product_request, url: product_request_path, class: "space-y-4" do |f| %>
+    <% if @product_request.errors.any? %>
+      <div class="bg-danger/10 border border-danger text-danger rounded-card px-4 py-3 text-sm">
+        <%= @product_request.errors.full_messages.to_sentence %>
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :product_name, "What are you looking for?", class: "block text-sm font-medium text-ink mb-1.5" %>
+      <%= f.text_field :product_name, required: true, placeholder: "e.g. Linen duvet cover in Queen, Charcoal",
+            class: "w-full rounded-card border border-border px-3 py-2.5 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+    </div>
+
+    <div>
+      <%= f.label :details, "Anything else? (optional)", class: "block text-sm font-medium text-ink mb-1.5" %>
+      <%= f.text_area :details, rows: 4,
+            class: "w-full rounded-card border border-border px-3 py-2.5 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+    </div>
+
+    <div>
+      <%= f.label :email, class: "block text-sm font-medium text-ink mb-1.5" %>
+      <%= f.email_field :email, required: true, placeholder: "you@example.com",
+            class: "w-full rounded-card border border-border px-3 py-2.5 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow" %>
+    </div>
+
+    <%= f.submit "Send Request",
+          class: "w-full bg-primary text-canvas rounded-pill px-6 py-3.5 font-semibold uppercase tracking-wide hover:bg-primary-dark transition-colors cursor-pointer" %>
+  <% end %>
+</div>

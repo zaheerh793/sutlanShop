@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "cart_badge", partial: "shared/cart_badge" %>
+<%= turbo_stream.replace "cart_items", partial: "carts/items", locals: { cart: @cart, cart_items: @cart_items } %>
+<%= turbo_stream.replace "flash", partial: "shared/flash" %>

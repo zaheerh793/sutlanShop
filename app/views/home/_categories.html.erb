@@ -1,0 +1,45 @@
+<% return unless @categories.any? %>
+<% featured, rest = @categories.to_a.first, @categories.to_a.drop(1) %>
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-28">
+  <div class="flex items-end justify-between mb-10 md:mb-14">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-accent font-bold mb-3">Curated Collections</p>
+      <h2 class="font-display italic font-semibold text-3xl md:text-4xl text-ink tracking-tight">Shop by Category</h2>
+    </div>
+    <%= link_to categories_path, class: "hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-accent transition-colors group" do %>
+      View all <%= icon :arrow_right, css_class: "size-3.5 transition-transform duration-fast ease-premium group-hover:translate-x-1" %>
+    <% end %>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 md:grid-rows-2 gap-4 md:gap-6" data-controller="reveal" data-reveal-effect-value="fade-up">
+    <% if featured %>
+      <%= link_to category_path(featured), class: "group block col-span-2 row-span-2 relative rounded-card overflow-hidden shadow-soft hover:shadow-lifted transition-all duration-base ease-premium aspect-[4/5]" do %>
+        <% if featured.image.attached? %>
+          <%= image_tag featured.image.variant(:thumb), alt: featured.name, class: "absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow ease-premium" %>
+        <% else %>
+          <div class="absolute inset-0"><%= category_placeholder_svg(featured) %></div>
+        <% end %>
+        <div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/10 to-transparent"></div>
+        <div class="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-card"></div>
+        <div class="absolute bottom-0 left-0 p-6 md:p-9">
+          <p class="text-white font-display italic font-semibold text-2xl md:text-4xl tracking-tight mb-3"><%= featured.name %></p>
+          <span class="inline-flex items-center gap-1.5 text-white text-sm font-semibold glass-dark border border-white/20 rounded-pill px-4 py-2 group-hover:gap-2.5 transition-all">
+            Shop now <%= icon :arrow_right, css_class: "size-3.5" %>
+          </span>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% rest.each do |category| %>
+      <%= link_to category_path(category), class: "group block relative rounded-card overflow-hidden shadow-soft hover:shadow-lifted transition-all duration-base ease-premium aspect-[4/5]" do %>
+        <% if category.image.attached? %>
+          <%= image_tag category.image.variant(:thumb), alt: category.name, loading: "lazy", class: "absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow ease-premium" %>
+        <% else %>
+          <div class="absolute inset-0"><%= category_placeholder_svg(category) %></div>
+        <% end %>
+        <div class="absolute inset-0 bg-gradient-to-t from-primary/75 via-primary/5 to-transparent"></div>
+        <div class="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-card"></div>
+        <p class="absolute bottom-0 left-0 p-4 text-white font-semibold text-sm uppercase tracking-wide"><%= category.name %></p>
+      <% end %>
+    <% end %>
+  </div>
+</section>

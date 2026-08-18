@@ -1,0 +1,30 @@
+<section id="brand-story" class="bg-primary text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-28 grid md:grid-cols-2 gap-10 md:gap-16 items-center">
+    <div data-controller="reveal" data-reveal-effect-value="fade-right" class="aspect-[4/3] rounded-card overflow-hidden order-2 md:order-1 shadow-glass relative"
+      style="background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 85%, transparent), color-mix(in srgb, var(--color-accent) 55%, transparent));">
+      <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" aria-hidden="true">
+        <g opacity="0.45" stroke="#34A67A" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M40,150 q60,-50 120,0 q60,50 120,0 q60,-50 80,0" />
+          <path d="M40,190 q60,-50 120,0 q60,50 120,0 q60,-50 80,0" />
+        </g>
+      </svg>
+      <div class="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-card"></div>
+    </div>
+    <div data-controller="reveal" data-reveal-effect-value="fade-left" class="order-1 md:order-2">
+      <p class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-gradient-gold font-bold mb-5">
+        <span class="h-px w-8 bg-accent-2"></span> Our Approach
+      </p>
+      <h2 class="font-display italic font-semibold text-3xl md:text-4xl leading-tight mb-5 tracking-tight">Fewer, better sheets.</h2>
+      <p class="text-white/70 leading-relaxed mb-4">
+        We work directly with a small set of mills to keep quality high and prices honest — no
+        seasonal markdown theater, no filler collections. Every sheet set, duvet cover, and pillowcase
+        is made from named fabrics and real thread counts, listed plainly on every product page.
+      </p>
+      <p class="text-white/70 leading-relaxed mb-10">
+        If a wash or two doesn't convince you, our 30-day return window will.
+      </p>
+      <%= link_to "Shop the collection", products_path,
+            class: "inline-flex items-center gap-2 border border-white/25 rounded-pill px-7 py-3.5 text-sm font-semibold uppercase tracking-wide hover:bg-white hover:text-primary hover:border-white transition-all duration-fast ease-premium" %>
+    </div>
+  </div>
+</section>

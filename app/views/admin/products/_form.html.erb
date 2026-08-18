@@ -1,0 +1,103 @@
+<%= form_with model: [:admin, product], class: "space-y-6 max-w-2xl" do |f| %>
+  <% if product.errors.any? %>
+    <div class="bg-danger/10 border border-danger text-danger rounded-card px-4 py-3 text-sm">
+      <%= product.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div class="col-span-2">
+      <%= f.label :title, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.text_field :title, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+
+    <div>
+      <%= f.label :category_id, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.collection_select :category_id, Category.all, :id, :name, {},
+            class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+
+    <div>
+      <%= f.label :sku, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.text_field :sku, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+
+    <div>
+      <%= f.label :base_price, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.text_field :base_price, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+
+    <div>
+      <%= f.label :sale_price, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.text_field :sale_price, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+
+    <div>
+      <%= f.label :material, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.text_field :material, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+
+    <div>
+      <%= f.label :thread_count, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.number_field :thread_count, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+
+    <div>
+      <%= f.label :product_type, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.select :product_type, Product.product_types.keys.map { |k| [k.titleize, k] },
+            {}, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+
+    <div>
+      <%= f.label :status, class: "block text-sm font-medium text-ink mb-1" %>
+      <%= f.select :status, Product.statuses.keys.map { |k| [k.titleize, k] },
+            {}, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :short_description, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_area :short_description, rows: 2, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div>
+    <%= f.label :description, class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.text_area :description, rows: 5, class: "w-full rounded-card border border-border px-3 py-2 bg-canvas" %>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <%= f.check_box :featured, class: "rounded" %>
+    <%= f.label :featured, class: "text-sm text-ink" %>
+  </div>
+
+  <div>
+    <%= f.label :images, "Product images", class: "block text-sm font-medium text-ink mb-1" %>
+    <%= f.file_field :images, multiple: true, accept: "image/png,image/jpeg,image/webp", class: "w-full text-sm" %>
+    <% if product.images.attached? %>
+      <div class="flex gap-2 mt-2">
+        <% product.images.each do |image| %>
+          <%= image_tag image.variant(:micro), alt: product.title, class: "h-16 w-16 object-cover rounded-card border border-border" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div data-controller="nested-form">
+    <h3 class="font-display font-semibold text-lg text-ink tracking-tight mb-3">Variants</h3>
+
+    <%= f.fields_for :product_variants do |variant_fields| %>
+      <%= render "variant_fields", f: variant_fields %>
+    <% end %>
+
+    <template data-nested-form-target="template">
+      <%= f.fields_for :product_variants, ProductVariant.new, child_index: "NEW_RECORD" do |variant_fields| %>
+        <%= render "variant_fields", f: variant_fields %>
+      <% end %>
+    </template>
+
+    <button type="button" data-action="nested-form#add"
+      class="text-accent hover:text-accent-dark transition-colors text-sm font-medium">+ Add variant</button>
+  </div>
+
+  <%= f.submit class: "bg-primary text-canvas rounded-pill px-4 py-2.5 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+<% end %>

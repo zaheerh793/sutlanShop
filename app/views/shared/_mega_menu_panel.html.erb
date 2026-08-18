@@ -1,0 +1,37 @@
+<%
+  subcategories = category.subcategories.active.first(4)
+  top_products = subcategories.empty? ? category.products.visible.with_attached_images.order(featured: :desc, created_at: :desc).limit(3) : []
+%>
+<div class="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[26rem] opacity-0 invisible pointer-events-none group-hover/mega:opacity-100 group-hover/mega:visible group-hover/mega:pointer-events-auto group-focus-within/mega:opacity-100 group-focus-within/mega:visible group-focus-within/mega:pointer-events-auto transition-all duration-fast ease-premium z-30 normal-case">
+  <div class="bg-canvas rounded-card shadow-lifted border border-border overflow-hidden grid grid-cols-2">
+    <div class="aspect-[4/3] relative">
+      <% if category.image.attached? %>
+        <%= image_tag category.image.variant(:thumb), alt: category.name, class: "absolute inset-0 w-full h-full object-cover" %>
+      <% else %>
+        <%= category_placeholder_svg(category) %>
+      <% end %>
+    </div>
+    <div class="p-5 flex flex-col gap-2.5">
+      <p class="font-display italic text-lg text-ink mb-1 tracking-tight"><%= category.name %></p>
+      <% if subcategories.any? %>
+        <% subcategories.each do |sub| %>
+          <%= link_to sub.name, category_path(sub), class: "text-xs text-muted hover:text-accent transition-colors" %>
+        <% end %>
+      <% else %>
+        <% top_products.each do |product| %>
+          <%= link_to product_path(product), class: "flex items-center gap-2.5 group" do %>
+            <div class="size-9 rounded-card bg-surface border border-border overflow-hidden shrink-0">
+              <% if product.images.attached? %>
+                <%= image_tag product.images.first.variant(:micro), alt: product.title, class: "w-full h-full object-cover" %>
+              <% else %>
+                <%= product_placeholder_svg(product) %>
+              <% end %>
+            </div>
+            <span class="text-xs text-muted group-hover:text-accent transition-colors truncate"><%= product.title %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= link_to "Shop all #{category.name}", category_path(category), class: "mt-auto text-xs font-semibold text-accent hover:text-accent-dark transition-colors" %>
+    </div>
+  </div>
+</div>

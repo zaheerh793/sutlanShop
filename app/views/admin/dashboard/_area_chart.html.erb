@@ -1,0 +1,30 @@
+<%
+  width ||= 600
+  height ||= 160
+  value_format ||= :money
+  geo = area_chart_geometry(series, width: width, height: height, value_format: value_format)
+  points_json = geo[:points].map { |p| { x: p[:x], y: p[:y], label: p[:label], display: p[:display] } }.to_json
+  gradient_id = "area-fill-#{SecureRandom.hex(4)}"
+%>
+<div class="relative" data-controller="chart-tooltip" data-chart-tooltip-points-value="<%= points_json %>">
+  <svg data-chart-tooltip-target="svg" viewBox="0 0 <%= width %> <%= height %>" preserveAspectRatio="none"
+    class="w-full" style="height: <%= height %>px" role="img" aria-label="<%= title %>">
+    <defs>
+      <linearGradient id="<%= gradient_id %>" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--color-accent)" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="var(--color-accent)" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <% if geo[:points].any? %>
+      <path d="<%= geo[:area_path] %>" fill="url(#<%= gradient_id %>)" stroke="none"/>
+      <path d="<%= geo[:line_path] %>" fill="none" stroke="var(--color-accent)" stroke-width="2"
+        stroke-linejoin="round" stroke-linecap="round"/>
+      <line data-chart-tooltip-target="crosshair" x1="0" y1="0" x2="0" y2="<%= height %>"
+        stroke="var(--color-border)" stroke-width="1" class="hidden"/>
+      <circle data-chart-tooltip-target="marker" r="4" fill="var(--color-accent)"
+        stroke="var(--color-canvas)" stroke-width="2" class="hidden"/>
+    <% end %>
+  </svg>
+  <div data-chart-tooltip-target="tooltip"
+    class="hidden absolute -top-8 -translate-x-1/2 bg-ink text-canvas text-xs px-2 py-1 rounded-card whitespace-nowrap pointer-events-none z-10"></div>
+</div>

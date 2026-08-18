@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc><%= root_url %></loc>
+  </url>
+  <url>
+    <loc><%= categories_url %></loc>
+  </url>
+  <% @categories.each do |category| %>
+  <url>
+    <loc><%= category_url(category) %></loc>
+  </url>
+  <% end %>
+  <url>
+    <loc><%= products_url %></loc>
+  </url>
+  <% @products.each do |product| %>
+  <url>
+    <loc><%= product_url(product) %></loc>
+    <lastmod><%= product.updated_at.iso8601 %></lastmod>
+  </url>
+  <% end %>
+</urlset>

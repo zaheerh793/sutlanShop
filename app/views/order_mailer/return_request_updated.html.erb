@@ -1,0 +1,9 @@
+<p>Hi <%= @order.email_for_receipt %>,</p>
+
+<% if @return_request.approved? %>
+  <p>Good news — your return request for order <strong><%= @order.order_number %></strong> has been approved. Please send the item back to us in its original packaging; we'll confirm your <%= @return_request.exchange? ? "exchange" : "refund" %> as soon as it arrives.</p>
+<% elsif @return_request.rejected? %>
+  <p>We've reviewed your return request for order <strong><%= @order.order_number %></strong> and aren't able to approve it. If you have questions, just reply to this email.</p>
+<% elsif @return_request.completed? %>
+  <p>Your <%= @return_request.exchange? ? "exchange" : "refund" %> for order <strong><%= @order.order_number %></strong> is complete. Thanks for your patience!</p>
+<% end %>

@@ -1,0 +1,83 @@
+<%
+  in_stock_variants = product.product_variants.select { |v| v.active? && v.in_stock? }
+  sold_out = product.sold_out?
+  low_stock = in_stock_variants.map(&:stock_quantity).min
+  low_stock = nil unless low_stock && low_stock <= 5
+  second_image = product.images.attached? && product.images.count > 1 ? product.images.second : nil
+  swatch_colors = product.product_variants.select(&:active?).map { |v| [v.color, v.color_hex] }.uniq { |name, _| name }.compact
+%>
+<div class="group relative">
+  <%= link_to product_path(product), class: "block" do %>
+    <div class="relative aspect-square rounded-card bg-surface mb-4 overflow-hidden shadow-soft group-hover:shadow-lifted transition-all duration-base ease-premium">
+      <% if product.images.attached? %>
+        <%= image_tag product.images.first.variant(:thumb), alt: product.title, loading: "lazy",
+              class: "absolute inset-0 w-full h-full object-cover transition-all duration-slow ease-premium #{"opacity-60 grayscale-[30%]" if sold_out} #{"group-hover:opacity-0" if second_image}" %>
+        <% if second_image %>
+          <%= image_tag second_image.variant(:thumb), alt: product.title, loading: "lazy",
+                class: "absolute inset-0 w-full h-full object-cover opacity-0 scale-105 group-hover:opacity-100 group-hover:scale-100 transition-all duration-slow ease-premium" %>
+        <% end %>
+      <% else %>
+        <%= product_placeholder_svg(product) %>
+      <% end %>
+
+      <div class="absolute top-3 left-3 flex flex-col gap-1.5">
+        <% if sold_out %>
+          <span class="bg-primary text-white text-[10px] font-bold tracking-widest uppercase px-2.5 py-1.5 rounded-pill">Sold Out</span>
+        <% else %>
+          <% if product.on_sale? %>
+            <span class="gradient-gold text-primary-dark text-[10px] font-bold tracking-widest uppercase px-2.5 py-1.5 rounded-pill shadow-soft">Sale</span>
+          <% end %>
+          <% if product.created_at > 21.days.ago %>
+            <span class="bg-primary text-white text-[10px] font-bold tracking-widest uppercase px-2.5 py-1.5 rounded-pill">New</span>
+          <% end %>
+        <% end %>
+      </div>
+
+      <% if low_stock %>
+        <span class="absolute bottom-3 left-3 glass text-ink text-[11px] font-semibold px-2.5 py-1.5 rounded-pill border border-border">
+          Only <%= low_stock %> left
+        </span>
+      <% end %>
+
+      <button type="button" data-action="quick-view#show" data-quick-view-url-param="<%= quick_view_product_path(product) %>"
+        class="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-base ease-premium hidden sm:flex items-center justify-center gap-2 glass-dark text-white text-xs font-semibold uppercase tracking-wide rounded-pill py-2.5 hover:bg-primary/80">
+        <%= icon :search, css_class: "size-3.5" %> Quick View
+      </button>
+    </div>
+
+    <p class="text-[11px] text-muted uppercase tracking-widest mb-1.5"><%= product.category.name %></p>
+    <h3 class="text-ink font-semibold leading-snug mb-1.5 group-hover:text-accent transition-colors"><%= product.title %></h3>
+
+    <% if product.reviews_count.positive? %>
+      <div class="flex items-center gap-1 mb-2">
+        <%= icon :star_filled, css_class: "size-3.5 text-accent-2" %>
+        <span class="text-xs text-ink font-medium"><%= number_with_precision(product.avg_rating, precision: 1) %></span>
+        <span class="text-xs text-muted">(<%= product.reviews_count %>)</span>
+      </div>
+    <% end %>
+
+    <% if swatch_colors.any? %>
+      <div class="flex items-center gap-1.5 mb-2">
+        <% swatch_colors.first(4).each do |name, hex| %>
+          <span class="size-3.5 rounded-pill ring-1 ring-border block shrink-0" style="background-color: <%= hex.presence || '#D4D4D4' %>;" title="<%= name %>"></span>
+        <% end %>
+        <% if swatch_colors.size > 4 %>
+          <span class="text-[11px] text-muted">+<%= swatch_colors.size - 4 %></span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="flex items-center gap-2">
+      <% if product.on_sale? %>
+        <span class="text-gradient-gold font-bold"><%= money(product.sale_price) %></span>
+        <span class="text-muted text-sm line-through"><%= money(product.base_price) %></span>
+      <% else %>
+        <span class="text-primary font-bold"><%= money(product.base_price) %></span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="absolute top-3 right-3 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
+    <%= render "shared/wishlist_button", product: product, compact: true %>
+  </div>
+</div>

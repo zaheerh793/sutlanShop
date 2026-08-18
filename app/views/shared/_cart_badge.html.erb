@@ -1,0 +1,8 @@
+<%= link_to cart_path, data: { turbo_frame: "_top" }, class: "relative p-2 text-ink hover:text-accent transition-colors hidden sm:inline-flex", "aria-label": "Cart" do %>
+  <%= icon :bag, css_class: "size-5" %>
+  <% if current_cart&.total_quantity.to_i > 0 %>
+    <span class="absolute top-0.5 right-0.5 bg-accent text-canvas text-[10px] font-medium rounded-pill min-w-[16px] h-4 flex items-center justify-center px-1">
+      <%= current_cart.total_quantity %>
+    </span>
+  <% end %>
+<% end %>

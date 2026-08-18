@@ -1,0 +1,63 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="font-display font-semibold text-2xl text-ink tracking-tight">Orders</h1>
+  <%= link_to admin_orders_path(request.query_parameters.except("page").merge(format: :csv)),
+        class: "inline-flex items-center gap-2 border border-border rounded-pill px-4 py-2 text-sm font-medium hover:border-primary transition-colors" do %>
+    <%= icon :package, css_class: "size-4" %> Export CSV
+  <% end %>
+</div>
+
+<%= form_with url: admin_orders_path, method: :get, class: "flex flex-wrap gap-3 mb-4" do %>
+  <div class="relative">
+    <%= icon :search, css_class: "size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" %>
+    <input type="text" name="q" value="<%= params[:q] %>" placeholder="Search order # or email"
+      class="rounded-pill border border-border pl-9 pr-3 py-2 bg-canvas text-sm w-64 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+  </div>
+
+  <select name="status" class="rounded-pill border border-border px-3 py-2 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent">
+    <option value="">All statuses</option>
+    <% Order.statuses.each_key do |status| %>
+      <option value="<%= status %>" <%= "selected" if params[:status] == status %>><%= status.titleize %></option>
+    <% end %>
+  </select>
+
+  <%= submit_tag "Filter", class: "bg-primary text-canvas rounded-pill px-4 py-2 text-sm font-medium hover:bg-primary-dark transition-colors cursor-pointer" %>
+  <%= link_to "Clear", admin_orders_path, class: "text-sm text-muted hover:text-accent transition-colors self-center" %>
+<% end %>
+
+<div class="bg-canvas border border-border rounded-card overflow-hidden overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-surface text-muted text-left text-xs uppercase tracking-wide">
+      <tr>
+        <th class="px-4 py-2.5 font-medium">Order #</th>
+        <th class="px-4 py-2.5 font-medium">Customer</th>
+        <th class="px-4 py-2.5 font-medium">Placed</th>
+        <th class="px-4 py-2.5 font-medium">Payment</th>
+        <th class="px-4 py-2.5 font-medium">Status</th>
+        <th class="px-4 py-2.5 font-medium text-right">Total</th>
+        <th class="px-4 py-2.5"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @orders.each do |order| %>
+        <tr class="border-t border-border">
+          <td class="px-4 py-2.5 text-ink font-medium"><%= order.order_number %></td>
+          <td class="px-4 py-2.5 text-muted"><%= order.user&.email || order.guest_email %></td>
+          <td class="px-4 py-2.5 text-muted"><%= order.created_at.strftime("%b %-d, %Y") %></td>
+          <td class="px-4 py-2.5 text-muted"><%= order.cash_on_delivery? ? "COD" : order.jazzcash? ? "JazzCash" : "EasyPaisa" %></td>
+          <td class="px-4 py-2.5"><%= render "shared/status_badge", status: order.status %></td>
+          <td class="px-4 py-2.5 text-right text-ink"><%= money(order.total_amount) %></td>
+          <td class="px-4 py-2.5 text-right">
+            <%= link_to "View", admin_order_path(order), class: "text-accent hover:text-accent-dark transition-colors" %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @orders.none? %>
+        <tr><td colspan="7" class="px-4 py-6 text-center text-muted">No orders found.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4">
+  <%= paginate @orders %>
+</div>

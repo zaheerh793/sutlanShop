@@ -1,0 +1,39 @@
+<%
+  if order.cancelled? || order.refunded?
+    banner_label = order.cancelled? ? "Order cancelled" : "Order refunded"
+    banner_at = order.cancelled? ? order.cancelled_at : order.updated_at
+%>
+  <div class="flex items-center gap-3 bg-danger/10 border border-danger/30 rounded-card px-4 py-3 mb-8">
+    <%= icon :close, css_class: "size-4 text-danger shrink-0" %>
+    <p class="text-sm text-danger font-medium"><%= banner_label %><%= " on #{banner_at.strftime('%B %-d, %Y')}" if banner_at %></p>
+  </div>
+<% else
+  steps = [
+    { label: "Order Placed", done: true, at: order.created_at },
+    { label: "Confirmed", done: order.status.in?(Order::COMMITTED_STATUSES), at: order.paid_at },
+    { label: "Shipped", done: order.status.in?(%w[shipped delivered]), at: order.shipped_at },
+    { label: "Delivered", done: order.delivered?, at: order.delivered_at }
+  ]
+  current_index = steps.rindex { |s| s[:done] } || 0
+%>
+  <div class="mb-10">
+    <div class="flex items-start">
+      <% steps.each_with_index do |step, i| %>
+        <div class="flex-1 flex flex-col items-center text-center relative">
+          <% if i.positive? %>
+            <div class="absolute top-4 right-1/2 w-full h-0.5 <%= i <= current_index ? 'bg-accent' : 'bg-border' %>"></div>
+          <% end %>
+          <span class="relative z-10 size-8 rounded-full flex items-center justify-center shrink-0 <%= step[:done] ? 'bg-accent text-canvas' : 'bg-surface border border-border text-muted' %>">
+            <% if step[:done] %>
+              <%= icon :check, css_class: "size-4" %>
+            <% else %>
+              <span class="size-1.5 rounded-full bg-current"></span>
+            <% end %>
+          </span>
+          <p class="text-xs font-medium mt-2 <%= step[:done] ? 'text-ink' : 'text-muted' %>"><%= step[:label] %></p>
+          <p class="text-[11px] text-muted mt-0.5"><%= step[:at]&.strftime("%b %-d") if step[:done] %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

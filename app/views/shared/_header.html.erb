@@ -1,0 +1,105 @@
+<%
+  categories = nav_categories.to_a
+  mid = (categories.size / 2.0).ceil
+  left_categories, right_categories = categories.first(mid), categories.drop(mid)
+%>
+
+<div data-controller="announcement" class="bg-canvas border-b border-border text-ink text-[11px] tracking-wide">
+  <div class="max-w-7xl mx-auto px-10 sm:px-6 py-2 min-h-8 flex items-center justify-center gap-2 relative">
+    <p class="min-w-0 text-center leading-snug">
+      <span class="sm:hidden"><span class="text-accent font-semibold">Free shipping</span> over Rs. 5,000</span>
+      <span class="hidden sm:inline"><span class="text-accent font-semibold">Free shipping</span> on orders over Rs. 5,000 &middot; <span class="text-accent font-semibold">30-day</span> returns</span>
+    </p>
+    <button type="button" data-action="announcement#dismiss"
+      class="absolute right-2 sm:right-6 p-1 opacity-60 hover:opacity-100 transition-opacity shrink-0"
+      aria-label="Dismiss announcement">
+      <%= icon :close, css_class: "size-3.5" %>
+    </button>
+  </div>
+</div>
+
+<div data-controller="mobile-menu" class="group">
+  <header data-controller="nav-search" class="group/nav-search sticky top-0 z-40 bg-canvas/95 backdrop-blur-md border-b border-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-[auto_1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center h-16 md:h-24 gap-3">
+      <div class="flex items-center gap-1 md:gap-6">
+        <button type="button" data-action="mobile-menu#open" class="md:hidden p-2 -ml-2 text-ink" aria-label="Open menu">
+          <%= icon :menu, css_class: "size-6" %>
+        </button>
+        <nav class="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-widest">
+          <% left_categories.each do |category| %>
+            <div class="group/mega relative h-24 flex items-center">
+              <%= link_to category.name, category_path(category), class: "text-ink hover:text-accent transition-colors" %>
+              <%= render "shared/mega_menu_panel", category: category %>
+            </div>
+          <% end %>
+        </nav>
+      </div>
+
+      <%= link_to root_path, class: "font-display italic font-semibold text-2xl md:text-3xl text-ink text-center tracking-tight justify-self-center" do %>
+        Linen &amp; Clay
+      <% end %>
+
+      <div class="flex items-center justify-end gap-0.5 md:gap-1">
+        <nav class="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-widest mr-4">
+          <% right_categories.each do |category| %>
+            <div class="group/mega relative h-24 flex items-center">
+              <%= link_to category.name, category_path(category), class: "text-ink hover:text-accent transition-colors" %>
+              <%= render "shared/mega_menu_panel", category: category %>
+            </div>
+          <% end %>
+          <%= link_to "Sale", products_path(sale: true), class: "text-accent-2 hover:opacity-75 transition-opacity" %>
+        </nav>
+
+        <button type="button" data-action="nav-search#toggle"
+          class="p-2.5 rounded-full text-ink hover:bg-surface hover:text-accent transition-colors" aria-label="Search">
+          <%= icon :search, css_class: "size-5" %>
+        </button>
+
+        <button type="button" data-controller="theme-toggle" data-action="theme-toggle#toggle"
+          class="p-2.5 rounded-full text-ink hover:bg-surface hover:text-accent transition-colors hidden sm:inline-flex" aria-label="Toggle dark mode">
+          <span data-theme-toggle-target="sunIcon"><%= icon :sun, css_class: "size-5" %></span>
+          <span data-theme-toggle-target="moonIcon" class="hidden"><%= icon :moon, css_class: "size-5" %></span>
+        </button>
+
+        <%= link_to wishlist_path, class: "p-2.5 rounded-full text-ink hover:bg-surface hover:text-accent transition-colors hidden sm:inline-flex", "aria-label": "Wishlist" do %>
+          <%= icon :heart, css_class: "size-5" %>
+        <% end %>
+
+        <% if user_signed_in? %>
+          <%= link_to account_root_path, class: "p-2.5 rounded-full text-ink hover:bg-surface hover:text-accent transition-colors hidden sm:inline-flex", "aria-label": "Account" do %>
+            <%= icon :user, css_class: "size-5" %>
+          <% end %>
+        <% else %>
+          <%= link_to new_user_session_path, class: "p-2.5 rounded-full text-ink hover:bg-surface hover:text-accent transition-colors hidden sm:inline-flex", "aria-label": "Sign in" do %>
+            <%= icon :user, css_class: "size-5" %>
+          <% end %>
+        <% end %>
+
+        <%= turbo_frame_tag "cart_badge" do %>
+          <%= render "shared/cart_badge" %>
+        <% end %>
+      </div>
+    </div>
+
+    <div data-nav-search-target="panel" class="absolute inset-x-0 top-full bg-canvas border-b border-border shadow-lifted opacity-0 -translate-y-2 pointer-events-none transition-all duration-base ease-premium group-[.is-open]/nav-search:opacity-100 group-[.is-open]/nav-search:translate-y-0 group-[.is-open]/nav-search:pointer-events-auto">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+        <%= form_with url: products_path, method: :get, class: "flex items-center gap-3" do %>
+          <div class="relative flex-1">
+            <%= icon :search, css_class: "size-5 absolute left-4 top-1/2 -translate-y-1/2 text-muted" %>
+            <input type="search" name="q" placeholder="Search bedding, colors, fabrics…" aria-label="Search bedding"
+              autocomplete="off"
+              data-nav-search-target="input" data-action="input->nav-search#query"
+              class="w-full rounded-pill border border-border pl-12 pr-4 py-4 bg-surface text-lg font-display italic focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-shadow">
+          </div>
+          <button type="button" data-action="nav-search#close" class="p-3 text-muted hover:text-ink transition-colors" aria-label="Close search">
+            <%= icon :close, css_class: "size-5" %>
+          </button>
+        <% end %>
+
+        <div data-nav-search-target="results" class="mt-5 min-h-[2px]"></div>
+      </div>
+    </div>
+  </header>
+
+  <%= render "shared/mobile_menu" %>
+</div>

@@ -1,0 +1,18 @@
+<p>Hi <%= @cart.user.full_name %>,</p>
+
+<p>You left some things in your cart — they're still saved and ready whenever you are.</p>
+
+<table style="width: 100%; border-collapse: collapse;">
+  <% @cart_items.each do |item| %>
+    <tr>
+      <td style="padding: 4px 0;"><%= item.product.title %> (<%= item.product_variant.label %>) &times; <%= item.quantity %></td>
+      <td style="padding: 4px 0; text-align: right;"><%= money(item.line_total) %></td>
+    </tr>
+  <% end %>
+  <tr>
+    <td style="padding: 8px 0; font-weight: bold; border-top: 1px solid #ddd;">Subtotal</td>
+    <td style="padding: 8px 0; font-weight: bold; text-align: right; border-top: 1px solid #ddd;"><%= money(@cart.subtotal) %></td>
+  </tr>
+</table>
+
+<p><a href="<%= cart_url %>">Return to your cart</a></p>
