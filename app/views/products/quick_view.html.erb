@@ -76,7 +76,7 @@
       <p data-variant-selector-target="stock" class="text-sm text-accent-dark mb-5"></p>
 
       <div class="flex flex-col gap-3">
-        <%= form_with url: cart_items_path, method: :post do %>
+        <%= form_with url: cart_items_path, method: :post, data: { action: "turbo:submit-end@document->cart-drawer#maybeOpen", cart_drawer_trigger: true } do %>
           <%= hidden_field_tag "product_variant_id", nil, data: { variant_selector_target: "variantId" } %>
           <div class="flex items-center gap-3">
             <div class="flex items-center border border-border rounded-pill shrink-0" data-controller="quantity-picker">

@@ -1,0 +1,16 @@
+<dialog data-cart-drawer-target="dialog" data-action="click->cart-drawer#closeOnBackdrop"
+  class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full sm:w-auto max-w-none p-0 bg-transparent backdrop:bg-ink/50 backdrop:backdrop-blur-sm">
+  <div class="h-full w-full sm:w-96 bg-canvas shadow-lifted flex flex-col">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
+      <h2 class="font-display font-semibold text-lg text-ink tracking-tight">Your Cart</h2>
+      <button type="button" data-action="cart-drawer#close" aria-label="Close cart"
+        class="text-muted hover:text-ink transition-colors">
+        <%= icon :close, css_class: "size-5" %>
+      </button>
+    </div>
+
+    <%= render "cart_items/drawer_items",
+          cart: current_cart,
+          cart_items: current_cart ? current_cart.cart_items.includes(product_variant: :product) : [] %>
+  </div>
+</dialog>

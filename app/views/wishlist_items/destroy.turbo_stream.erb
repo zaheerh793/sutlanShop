@@ -10,3 +10,4 @@
   <%= render "wishlist_items/grid_contents",
         wishlist_items: current_user.wishlist_items.includes(product: [:category, :product_variants, { images_attachments: :blob }]) %>
 <% end %>
+<%= turbo_stream.replace "flash", partial: "shared/flash" %>

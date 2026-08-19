@@ -1,23 +1,19 @@
 <nav class="md:hidden fixed bottom-3 inset-x-3 z-40 bg-canvas shadow-lifted rounded-pill grid grid-cols-5 px-1 py-1"
   style="margin-bottom: env(safe-area-inset-bottom);" aria-label="Primary">
-  <% cart_quantity = current_cart&.total_quantity.to_i %>
   <% tabs = [
        { label: "Home", path: root_path, icon: :home, active: current_page?(root_path) },
        { label: "Shop", path: products_path, icon: :search, active: current_page?(products_path) },
        { label: "Wishlist", path: wishlist_path, icon: :heart, active: current_page?(wishlist_path) },
        { label: user_signed_in? ? "Account" : "Sign in", path: user_signed_in? ? account_root_path : new_user_session_path,
-         icon: :user, active: current_page?(user_signed_in? ? account_root_path : new_user_session_path) },
-       { label: "Cart", path: cart_path, icon: :bag, active: current_page?(cart_path), badge: cart_quantity.positive? ? cart_quantity : nil }
+         icon: :user, active: current_page?(user_signed_in? ? account_root_path : new_user_session_path) }
      ] %>
   <% tabs.each do |tab| %>
     <%= link_to tab[:path], class: "flex flex-col items-center justify-center gap-0.5 py-2 rounded-pill text-[10px] font-medium transition-colors #{tab[:active] ? 'bg-primary text-canvas' : 'text-muted'}" do %>
       <span class="relative inline-flex">
         <%= icon tab[:icon], css_class: "size-[18px]" %>
-        <% if tab[:badge] %>
-          <span class="absolute -top-1.5 -right-2 bg-accent text-canvas text-[9px] font-bold rounded-pill min-w-[14px] h-3.5 flex items-center justify-center px-1 leading-none"><%= tab[:badge] %></span>
-        <% end %>
       </span>
       <%= tab[:label] %>
     <% end %>
   <% end %>
+  <%= render "shared/mobile_cart_badge" %>
 </nav>

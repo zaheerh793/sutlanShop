@@ -53,7 +53,7 @@ class CartItemsController < ApplicationController
 
     respond_to do |format|
       format.html { redirect_to cart_path, notice: "Removed from cart." }
-      format.turbo_stream
+      format.turbo_stream { flash.now[:notice] = "Removed from cart." }
     end
   end
 

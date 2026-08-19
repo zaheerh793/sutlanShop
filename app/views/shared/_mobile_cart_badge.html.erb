@@ -1,0 +1,12 @@
+<% cart_quantity = current_cart&.total_quantity.to_i %>
+<%= turbo_frame_tag "mobile_cart_badge", class: "contents" do %>
+  <%= link_to cart_path, class: "flex flex-col items-center justify-center gap-0.5 py-2 rounded-pill text-[10px] font-medium transition-colors #{current_page?(cart_path) ? 'bg-primary text-canvas' : 'text-muted'}" do %>
+    <span class="relative inline-flex">
+      <%= icon :bag, css_class: "size-[18px]" %>
+      <% if cart_quantity.positive? %>
+        <span class="absolute -top-1.5 -right-2 bg-accent text-canvas text-[9px] font-bold rounded-pill min-w-[14px] h-3.5 flex items-center justify-center px-1 leading-none"><%= cart_quantity %></span>
+      <% end %>
+    </span>
+    Cart
+  <% end %>
+<% end %>

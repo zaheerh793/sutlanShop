@@ -11,8 +11,8 @@ class WishlistItemsController < ApplicationController
     current_user.wishlist_items.find_or_create_by!(product: @product)
 
     respond_to do |format|
-      format.html { redirect_back fallback_location: product_path(@product) }
-      format.turbo_stream
+      format.html { redirect_back fallback_location: product_path(@product), notice: "Added to wishlist." }
+      format.turbo_stream { flash.now[:notice] = "Added to wishlist." }
     end
   end
 
@@ -20,8 +20,8 @@ class WishlistItemsController < ApplicationController
     current_user.wishlist_items.find_by(product: @product)&.destroy
 
     respond_to do |format|
-      format.html { redirect_back fallback_location: product_path(@product) }
-      format.turbo_stream
+      format.html { redirect_back fallback_location: product_path(@product), notice: "Removed from wishlist." }
+      format.turbo_stream { flash.now[:notice] = "Removed from wishlist." }
     end
   end
 
