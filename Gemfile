@@ -38,7 +38,7 @@ gem "bootsnap", require: false
 gem "devise", "~> 4.9"
 
 # Background jobs
-gem "redis", "~> 5.0"
+gem "redis", "~> 6.0"
 gem "sidekiq", "~> 7.1"
 
 # Full-text search
