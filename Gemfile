@@ -57,7 +57,7 @@ gem "active_storage_validations"
 gem "aws-sdk-s3", require: false
 
 # Soft delete for discontinued products
-gem "discard", "~> 1.3"
+gem "discard", "~> 2.0"
 
 # SEO meta/OG tags
 gem "meta-tags"
